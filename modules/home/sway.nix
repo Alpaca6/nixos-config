@@ -53,7 +53,7 @@
   };
 
   xdg.configFile."environment.d/wayland.conf".text = ''
-    XCURSOR_THEME=Bibata-Modern-Classic
+    XCURSOR_THEME=phinger-cursors-dark
     XCURSOR_SIZE=24
     FREETYPE_PROPERTIES="truetype:interpreter-version=40"
     MOZ_ENABLE_WAYLAND=1

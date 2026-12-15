@@ -42,7 +42,7 @@
     enable = true;
     wrapperFeatures.gtk = true;
     extraSessionCommands = ''
-      export XCURSOR_THEME=Bibata-Modern-Classic
+      export XCURSOR_THEME=phinger-cursors-dark
       export XCURSOR_SIZE=24
       export FREETYPE_PROPERTIES="truetype:interpreter-version=40"
       export MOZ_ENABLE_WAYLAND=1

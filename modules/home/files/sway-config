@@ -41,7 +41,7 @@ client.urgent           $error            $error_container       $on_error_conta
 # -----------------------------------------------------
 # Cursor & Seat
 # -----------------------------------------------------
-seat seat0 xcursor_theme Bibata-Modern-Classic 24
+seat seat0 xcursor_theme phinger-cursors-dark 24
 focus_follows_mouse yes
 floating_modifier $mod normal
 
@@ -193,7 +193,7 @@ include /etc/sway/config.d/*
 
 exec dbus-update-activation-environment --systemd \
     WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=sway \
-    XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 \
+    XCURSOR_THEME=phinger-cursors-dark XCURSOR_SIZE=24 \
     FREETYPE_PROPERTIES="truetype:interpreter-version=40" \
     MOZ_ENABLE_WAYLAND=1 OZONE_PLATFORM=wayland ELECTRON_OZONE_PLATFORM_HINT=wayland \
     QT_QPA_PLATFORM="wayland;xcb" QT_QPA_PLATFORMTHEME=qt6ct QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \

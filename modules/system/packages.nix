@@ -12,13 +12,11 @@ in
     kitty
     firefox
     antigravity-cli
-    nautilus
-    gnome-calculator
-    loupe
-    gnome-text-editor
     emote
+    wireshark
+    soloist
 
-    # Desktop utilities & theming (zero KDE/Breeze)
+    # Desktop utilities & theming 
     matugen
     pavucontrol
     networkmanagerapplet
@@ -31,7 +29,7 @@ in
     glib
     gsettings-desktop-schemas
     qt6.qtwayland
-    bibata-cursors
+    phinger-cursors
     kora-icon-theme
     gnome-themes-extra
     adwaita-icon-theme
@@ -59,8 +57,6 @@ in
     zip
     p7zip
     rsync
-    imagemagick
-    tesseract
     util-linux
     dnsutils
     pciutils

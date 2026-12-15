@@ -1,11 +1,11 @@
 { config, lib, pkgs, ... }:
 
 {
-  # Cursor theme (pure non-KDE Bibata)
+  # Cursor theme (slim, sharp flat TUI cursor)
   home.pointerCursor = {
     enable = true;
-    name = "Bibata-Modern-Classic";
-    package = pkgs.bibata-cursors;
+    name = "phinger-cursors-dark";
+    package = pkgs.phinger-cursors;
     size = 24;
     gtk.enable = true;
     x11.enable = true;
@@ -111,7 +111,7 @@
   xdg.configFile."xsettingsd/xsettingsd.conf".text = ''
     Net/ThemeName "Adwaita"
     Net/IconThemeName "kora"
-    Gtk/CursorThemeName "Bibata-Modern-Classic"
+    Gtk/CursorThemeName "phinger-cursors-dark"
     Net/EnableEventSounds 1
     EnableInputFeedbackSounds 0
     Xft/Antialias 1
