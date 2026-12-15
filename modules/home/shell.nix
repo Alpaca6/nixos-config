@@ -28,6 +28,7 @@
     sessionVariables = {
       EDITOR = "vim";
       FREETYPE_PROPERTIES = "truetype:interpreter-version=40";
+      NH_FLAKE = "/home/milan/nixos";
     };
 
     shellAliases = {
@@ -47,9 +48,9 @@
 
       # NixOS Flake + Home Manager workflow
       nixc = "cd ~/nixos && vim";
-      apply = "nh os switch";
-      apply-boot = "nh os boot";
-      update = "nix flake update --flake ~/nixos && nh os switch";
+      apply = "nh os switch ~/nixos";
+      apply-boot = "nh os boot ~/nixos";
+      update = "nix flake update --flake ~/nixos && nh os switch ~/nixos";
       nix-diff = "nvd diff /run/booted-system /run/current-system";
       nix-rollback = "sudo nixos-rebuild switch --rollback";
       nix-clean = "nh clean all --keep-since 7d --keep 5";
@@ -103,12 +104,13 @@
       ff = "fastfetch";
       gs = "git status";
       nixc = "cd ~/nixos && vim";
-      apply = "nh os switch";
-      update = "nix flake update --flake ~/nixos && nh os switch";
+      apply = "nh os switch ~/nixos";
+      update = "nix flake update --flake ~/nixos && nh os switch ~/nixos";
     };
     initExtra = ''
       export EDITOR=vim
       export FREETYPE_PROPERTIES="truetype:interpreter-version=40"
+      export NH_FLAKE="/home/milan/nixos"
       export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
       if command -v eza >/dev/null 2>&1; then
