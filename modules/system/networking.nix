@@ -11,6 +11,21 @@
   services.tailscale.enable = true;
   systemd.services.tailscaled.wantedBy = lib.mkForce [ ];
 
+  # Authenticated time sync via Chrony + NTS (replaces systemd-timesyncd)
+  services.chrony = {
+    enable = true;
+    enableNTS = true;
+    servers = [
+      "nts.time.nl"
+      "ptbtime1.ptb.de"
+      "nts.netnod.se"
+      "time.cloudflare.com"
+    ];
+    extraConfig = ''
+      minsources 2
+    '';
+  };
+
   # LocalSend (installs package + opens TCP/UDP 53317 in firewall)
   programs.localsend = {
     enable = true;
