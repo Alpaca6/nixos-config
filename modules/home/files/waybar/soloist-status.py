@@ -4,7 +4,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path.home() / ".config" / "waybar" / "scripts"))
 import soloist_helper as sh
 
 

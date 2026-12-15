@@ -9,7 +9,8 @@ from pathlib import Path
 
 import cairo
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path.home() / ".config" / "waybar" / "scripts"))
 import soloist_helper as sh
 
 # Single-instance toggle mechanism
