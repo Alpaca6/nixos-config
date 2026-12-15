@@ -39,6 +39,7 @@ in
     nix-output-monitor
     nixfmt
     git
+    gh
 
     # Modern TUI & CLI essentials (yazi, zoxide, fzf, bat managed via Home Manager)
     fastfetch

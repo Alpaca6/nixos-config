@@ -44,7 +44,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 
 1. Clone this repository to `~/nixos`:
    ```bash
-   git clone <your-private-repo-url> ~/nixos
+   git clone https://github.com/Alpaca6/nixos-config.git ~/nixos
    ```
 2. Copy the new machine's `/etc/nixos/hardware-configuration.nix` into `~/nixos/hosts/thinkpad/hardware-configuration.nix` (or add a new host under `hosts/`).
 3. Switch to the flake and reboot:
