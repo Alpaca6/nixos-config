@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-import os
-import sys
-import signal
-import subprocess
-import urllib.request
 import hashlib
-import cairo
+import os
+import signal
+import sys
+import threading
+import urllib.request
 from pathlib import Path
 
-def is_soloist_active():
-    return subprocess.run(
-        ["systemctl", "--user", "is-active", "--quiet", "soloist.service"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    ).returncode == 0
+import cairo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import soloist_helper as sh
 
 # Single-instance toggle mechanism
 PID_FILE = Path("/tmp/waybar-media-popup.pid")
@@ -21,47 +18,30 @@ if PID_FILE.exists():
     try:
         old_pid = int(PID_FILE.read_text().strip())
         if old_pid != os.getpid():
-            os.kill(old_pid, signal.SIGUSR1)  # Trigger smooth slide-out animation
+            os.kill(old_pid, signal.SIGUSR1)
             sys.exit(0)
     except ProcessLookupError:
         PID_FILE.unlink(missing_ok=True)
     except Exception:
         PID_FILE.unlink(missing_ok=True)
 
-if not is_soloist_active():
+if not sh.is_soloist_active():
     sys.exit(0)
 
 PID_FILE.write_text(str(os.getpid()))
 
 import gi
-gi.require_version('Gtk', '3.0')
-gi.require_version('GtkLayerShell', '0.1')
-from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, GtkLayerShell
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell
 
 CACHE_DIR = Path.home() / ".cache" / "waybar" / "album_art"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
-def get_device_name():
-    env_file = Path.home() / ".config" / "soloist" / "env"
-    if env_file.is_file():
-        try:
-            for line in env_file.read_text().splitlines():
-                if line.startswith("SOLOIST_DEVICE_NAME="):
-                    val = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    if val:
-                        return val
-        except Exception:
-            pass
-    return os.uname().nodename
-
-def run_cmd(cmd):
-    try:
-        return subprocess.check_output(cmd, shell=True, text=True, stderr=subprocess.DEVNULL).strip()
-    except Exception:
-        return ""
 
 class BackdropWindow(Gtk.Window):
     """Transparent fullscreen layer surface to immediately detect clicks outside the popup."""
+
     def __init__(self, monitor, on_click_callback):
         super().__init__()
         self.on_click_callback = on_click_callback
@@ -100,12 +80,12 @@ class BackdropWindow(Gtk.Window):
             self.on_click_callback()
         return True
 
+
 class MediaPopup(Gtk.Window):
     def __init__(self, backdrops=None):
         super().__init__()
         self.backdrops = backdrops or []
 
-        # LayerShell setup (Overlay layer ensures it sits above the backdrop)
         GtkLayerShell.init_for_window(self)
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
@@ -118,16 +98,16 @@ class MediaPopup(Gtk.Window):
         self.set_title("Soloist Media Interface")
         self.set_resizable(False)
 
-        # Track hover, dismissal timer, and closing state
         self.is_hovered = False
         self.dismiss_timer_id = None
         self.is_closing = False
+        self.current_art_url = None
+        self.fetching_uri = None
 
-        # Add event masks for mouse entering and leaving window
         self.add_events(
-            Gdk.EventMask.ENTER_NOTIFY_MASK |
-            Gdk.EventMask.LEAVE_NOTIFY_MASK |
-            Gdk.EventMask.POINTER_MOTION_MASK
+            Gdk.EventMask.ENTER_NOTIFY_MASK
+            | Gdk.EventMask.LEAVE_NOTIFY_MASK
+            | Gdk.EventMask.POINTER_MOTION_MASK
         )
 
         self.connect("destroy", self.on_destroy)
@@ -135,24 +115,13 @@ class MediaPopup(Gtk.Window):
         self.connect("enter-notify-event", self.on_enter_notify)
         self.connect("leave-notify-event", self.on_leave_notify)
 
-        # Register signals for smooth close on toggle or SIGTERM
         signal.signal(signal.SIGUSR1, lambda s, f: GLib.idle_add(self.smooth_close))
         signal.signal(signal.SIGTERM, lambda s, f: GLib.idle_add(self.smooth_close))
 
-        self.current_art_url = None
-        self.current_art_path = None
-
-        # Build UI
         self.setup_ui()
         self.load_styles()
-
-        # Initial data update
         self.update_info()
-
-        # Start initial 3-second grace timer to let user move cursor into widget
         self.start_dismiss_timer(3.0)
-
-        # Update every second
         GLib.timeout_add(1000, self.update_info)
 
     def setup_ui(self):
@@ -160,7 +129,7 @@ class MediaPopup(Gtk.Window):
         main_box.set_name("popup-container")
         self.add(main_box)
 
-        # Left: Album Art Frame (Flush to outer borders on left, top, and bottom)
+        # Left: Album Art Frame
         self.art_frame = Gtk.Box()
         self.art_frame.set_name("album-art-frame")
         self.art_frame.set_size_request(96, 96)
@@ -172,11 +141,10 @@ class MediaPopup(Gtk.Window):
         main_box.pack_start(self.art_frame, False, False, 0)
 
         # Right: Details & Controls
-        details_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        details_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         details_box.set_name("details-box")
         main_box.pack_start(details_box, True, True, 0)
 
-        # Metadata box (compact spacing between title, artist, album)
         meta_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         meta_box.set_name("meta-box")
         details_box.pack_start(meta_box, False, False, 0)
@@ -184,7 +152,7 @@ class MediaPopup(Gtk.Window):
         self.lbl_title = Gtk.Label(label="No track playing")
         self.lbl_title.set_name("track-title")
         self.lbl_title.set_xalign(0)
-        self.lbl_title.set_ellipsize(3) # END
+        self.lbl_title.set_ellipsize(3)
         self.lbl_title.set_max_width_chars(28)
         meta_box.pack_start(self.lbl_title, False, False, 0)
 
@@ -208,13 +176,16 @@ class MediaPopup(Gtk.Window):
         self.progress.set_fraction(0.0)
         details_box.pack_start(self.progress, False, False, 0)
 
-        # Time indicators
+        # Time indicators + active/remote badge
         time_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.lbl_pos = Gtk.Label(label="00:00")
         self.lbl_pos.set_name("track-time")
+        self.lbl_source = Gtk.Label(label="")
+        self.lbl_source.set_name("track-source")
         self.lbl_len = Gtk.Label(label="00:00")
         self.lbl_len.set_name("track-time")
         time_box.pack_start(self.lbl_pos, False, False, 0)
+        time_box.set_center_widget(self.lbl_source)
         time_box.pack_end(self.lbl_len, False, False, 0)
         details_box.pack_start(time_box, False, False, 0)
 
@@ -237,6 +208,12 @@ class MediaPopup(Gtk.Window):
         self.btn_next.set_name("ctrl-btn")
         self.btn_next.connect("clicked", self.on_next)
         ctrl_box.pack_start(self.btn_next, True, True, 0)
+
+        self.btn_transfer = Gtk.Button(label="󰓃 Here")
+        self.btn_transfer.set_name("ctrl-btn")
+        self.btn_transfer.set_tooltip_text("Transfer Spotify playback to this laptop")
+        self.btn_transfer.connect("clicked", self.on_transfer)
+        ctrl_box.pack_start(self.btn_transfer, False, False, 0)
 
     def load_styles(self):
         css_provider = Gtk.CssProvider()
@@ -274,7 +251,7 @@ class MediaPopup(Gtk.Window):
             background-color: transparent;
         }}
         #details-box {{
-            padding: 1px 10px 1px 10px;
+            padding: 4px 10px 4px 10px;
         }}
         #track-title {{
             color: @on_surface;
@@ -305,6 +282,11 @@ class MediaPopup(Gtk.Window):
             font-size: 9px;
             font-family: "JetBrainsMono Nerd Font", monospace;
         }}
+        #track-source {{
+            color: @on_surface_variant;
+            font-size: 9px;
+            font-weight: 600;
+        }}
         #ctrl-btn, #ctrl-btn-play {{
             background-color: @surface_container_low;
             color: @on_surface;
@@ -325,12 +307,7 @@ class MediaPopup(Gtk.Window):
             background-color: @surface_container_low;
             color: @primary;
             border: 1px solid @primary;
-            border-radius: 0px;
-            min-height: 0px;
-            padding: 1px 6px;
-            font-size: 10px;
             font-weight: 700;
-            transition: none;
         }}
         #ctrl-btn-play:hover {{
             background-color: @surface_container;
@@ -338,32 +315,63 @@ class MediaPopup(Gtk.Window):
             border-color: @primary;
         }}
         """
-        css_provider.load_from_data(custom_css.encode('utf-8'))
+        css_provider.load_from_data(custom_css.encode("utf-8"))
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(),
             css_provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
 
     def set_placeholder_art(self):
         pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 96, 96)
-        pixbuf.fill(0x1a1b21ff)
+        pixbuf.fill(0x1A1B21FF)
         self.img_art.set_from_pixbuf(pixbuf)
+
+    def _fetch_meta_async(self, uri):
+        def worker():
+            sh.fetch_track_metadata(uri)
+            self.fetching_uri = None
+            GLib.idle_add(self._refresh_once)
+
+        self.fetching_uri = uri
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _fetch_art_async(self, url):
+        def worker():
+            try:
+                art_hash = hashlib.md5(url.encode("utf-8")).hexdigest()
+                local_path = CACHE_DIR / f"{art_hash}.jpg"
+                if not local_path.exists():
+                    urllib.request.urlretrieve(url, str(local_path))
+                pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                    str(local_path), 96, 96, False
+                )
+                GLib.idle_add(self.img_art.set_from_pixbuf, pixbuf)
+            except Exception:
+                GLib.idle_add(self.set_placeholder_art)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def update_info(self):
         if self.is_closing:
             return False
 
-        if not is_soloist_active():
+        state = sh.get_state(fetch_remote_meta=False)
+        if not state.get("running"):
             self.smooth_close()
             return False
 
-        status = run_cmd("playerctl -p soloist status 2>/dev/null")
-        if not status or status.lower() == "stopped":
+        status = state.get("status", "stopped")
+        dev = state.get("device_name", "NixOS")
+        uri = state.get("uri", "")
+
+        if status not in ("playing", "paused") or not uri:
             self.lbl_title.set_text("Soloist Idle")
-            self.lbl_artist.set_text(f"Not playing — connect to '{get_device_name()}'")
+            self.lbl_artist.set_text(f"Not playing — connect to '{dev}'")
             self.lbl_album.set_text("")
+            self.lbl_source.set_text("")
             self.btn_play.set_label("󰐊 Play")
+            self.btn_transfer.set_visible(False)
             self.progress.set_fraction(0.0)
             self.lbl_pos.set_text("00:00")
             self.lbl_len.set_text("00:00")
@@ -372,65 +380,47 @@ class MediaPopup(Gtk.Window):
                 self.set_placeholder_art()
             return True
 
-        title = run_cmd("playerctl -p soloist metadata xesam:title 2>/dev/null") or "Unknown Title"
-        artist = run_cmd("playerctl -p soloist metadata xesam:artist 2>/dev/null") or "Unknown Artist"
-        album = run_cmd("playerctl -p soloist metadata xesam:album 2>/dev/null") or ""
-        art_url = run_cmd("playerctl -p soloist metadata mpris:artUrl 2>/dev/null")
-        
-        pos_raw = run_cmd("playerctl -p soloist position 2>/dev/null")
-        len_raw = run_cmd("playerctl -p soloist metadata mpris:length 2>/dev/null")
+        # Fetch uncached remote metadata in background so GTK never stalls
+        if not state.get("title") and self.fetching_uri != uri:
+            self._fetch_meta_async(uri)
+
+        is_active = state.get("is_active", False)
+        title = state.get("title") or state.get("context") or "Loading..."
+        artist = state.get("artist") or ""
+        album = state.get("album") or state.get("context") or ""
+        art_url = state.get("art_url") or ""
 
         self.lbl_title.set_text(title)
         self.lbl_artist.set_text(artist)
         self.lbl_album.set_text(album)
+        self.lbl_source.set_text(f" {dev}" if is_active else " Remote")
+        self.btn_transfer.set_visible(not is_active)
 
-        if status.lower() == "playing":
-            self.btn_play.set_label("󰏤 Pause")
-        else:
-            self.btn_play.set_label("󰐊 Play")
+        self.btn_play.set_label("󰏤 Pause" if status == "playing" else "󰐊 Play")
 
-        pos_sec = 0.0
-        len_sec = 0.0
-        try:
-            if pos_raw: pos_sec = float(pos_raw)
-            if len_raw: len_sec = float(len_raw) / 1000000.0
-        except ValueError:
-            pass
-
+        pos_sec = state.get("position_sec", 0.0)
+        len_sec = state.get("duration_sec", 0.0)
         if len_sec > 0:
             frac = min(1.0, max(0.0, pos_sec / len_sec))
             self.progress.set_fraction(frac)
-            self.lbl_pos.set_text(f"{int(pos_sec//60):02d}:{int(pos_sec%60):02d}")
-            self.lbl_len.set_text(f"{int(len_sec//60):02d}:{int(len_sec%60):02d}")
+            self.lbl_pos.set_text(f"{int(pos_sec // 60):02d}:{int(pos_sec % 60):02d}")
+            self.lbl_len.set_text(f"{int(len_sec // 60):02d}:{int(len_sec % 60):02d}")
         else:
             self.progress.set_fraction(0.0)
             self.lbl_pos.set_text("00:00")
             self.lbl_len.set_text("00:00")
 
-        # Update album art if changed
         if art_url and art_url != self.current_art_url:
             self.current_art_url = art_url
-            self.fetch_and_set_art(art_url)
+            self._fetch_art_async(art_url)
 
         return True
 
-    def fetch_and_set_art(self, url):
-        try:
-            art_hash = hashlib.md5(url.encode('utf-8')).hexdigest()
-            local_path = CACHE_DIR / f"{art_hash}.jpg"
-            if not local_path.exists():
-                urllib.request.urlretrieve(url, str(local_path))
-            
-            # Exact 96x96 square scaling without distortion or letterboxing
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(local_path), 96, 96, False)
-            self.img_art.set_from_pixbuf(pixbuf)
-        except Exception as e:
-            self.set_placeholder_art()
-
-    # --- Hover & Auto-Dismiss Timer Logic ---
     def start_dismiss_timer(self, seconds=3.0):
         self.cancel_dismiss_timer()
-        self.dismiss_timer_id = GLib.timeout_add(int(seconds * 1000), self.on_dismiss_timeout)
+        self.dismiss_timer_id = GLib.timeout_add(
+            int(seconds * 1000), self.on_dismiss_timeout
+        )
 
     def cancel_dismiss_timer(self):
         if self.dismiss_timer_id is not None:
@@ -440,19 +430,17 @@ class MediaPopup(Gtk.Window):
     def on_dismiss_timeout(self):
         self.dismiss_timer_id = None
         if self.is_hovered:
-            return False  # Stay open while hovered
+            return False
         self.smooth_close()
         return False
 
     def on_enter_notify(self, widget, event):
-        # Ignore crossings to/from child widgets inside the popup
         if event.detail != Gdk.NotifyType.INFERIOR:
             self.is_hovered = True
             self.cancel_dismiss_timer()
         return False
 
     def on_leave_notify(self, widget, event):
-        # Ignore crossings between child widgets inside the popup
         if event.detail != Gdk.NotifyType.INFERIOR:
             self.is_hovered = False
             self.start_dismiss_timer(3.0)
@@ -463,7 +451,6 @@ class MediaPopup(Gtk.Window):
             return False
         self.is_closing = True
         self.cancel_dismiss_timer()
-        # Immediately destroy the transparent click catcher backdrops
         for b in self.backdrops:
             try:
                 b.destroy()
@@ -483,17 +470,24 @@ class MediaPopup(Gtk.Window):
         self.update_info()
         return False
 
+    def _send_action(self, action):
+        def worker():
+            sh.control(action)
+            GLib.timeout_add(200, self._refresh_once)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def on_prev(self, btn):
-        run_cmd("playerctl -p soloist previous")
-        GLib.timeout_add(150, self._refresh_once)
+        self._send_action("prev")
 
     def on_play_pause(self, btn):
-        run_cmd("playerctl -p soloist play-pause")
-        GLib.timeout_add(150, self._refresh_once)
+        self._send_action("play-pause")
 
     def on_next(self, btn):
-        run_cmd("playerctl -p soloist next")
-        GLib.timeout_add(150, self._refresh_once)
+        self._send_action("next")
+
+    def on_transfer(self, btn):
+        self._send_action("activate")
 
     def on_key_press(self, widget, event):
         if event.keyval == Gdk.KEY_Escape:
@@ -512,8 +506,10 @@ class MediaPopup(Gtk.Window):
         PID_FILE.unlink(missing_ok=True)
         Gtk.main_quit()
 
+
 if __name__ == "__main__":
     popup = None
+
     def on_outside_click():
         if popup:
             popup.smooth_close()

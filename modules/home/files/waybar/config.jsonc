@@ -56,8 +56,8 @@
         "signal": 9,
         "hide-empty-text": true,
         "on-click": "~/.config/waybar/scripts/media-player-popup.py",
-        "on-click-right": "playerctl -p soloist next",
-        "on-click-middle": "playerctl -p soloist play-pause"
+        "on-click-right": "~/.config/sway/scripts/media-ctl.sh next",
+        "on-click-middle": "~/.config/sway/scripts/media-ctl.sh play-pause"
     },
     "clock": {
         "format": "{0:%a %d %b}  󱑒 {0:%H:%M:%S}",

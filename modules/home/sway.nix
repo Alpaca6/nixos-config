@@ -27,6 +27,10 @@
     source = ./files/sway-scripts/low-battery.sh;
     executable = true;
   };
+  xdg.configFile."sway/scripts/media-ctl.sh" = {
+    source = ./files/sway-scripts/media-ctl.sh;
+    executable = true;
+  };
   xdg.configFile."sway/scripts/ocr.sh" = {
     source = ./files/sway-scripts/ocr.sh;
     executable = true;

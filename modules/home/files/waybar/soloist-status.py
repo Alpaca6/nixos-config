@@ -1,56 +1,27 @@
 #!/usr/bin/env python3
 import html
 import json
-import os
-import subprocess
+import sys
 from pathlib import Path
 
-
-def run(cmd):
-    try:
-        return subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip()
-    except Exception:
-        return ""
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import soloist_helper as sh
 
 
-def get_device_name():
-    env_file = Path.home() / ".config" / "soloist" / "env"
-    if env_file.is_file():
-        try:
-            for line in env_file.read_text().splitlines():
-                if line.startswith("SOLOIST_DEVICE_NAME="):
-                    val = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    if val:
-                        return val
-        except Exception:
-            pass
-    return os.uname().nodename
-
-
-def is_soloist_active():
-    return (
-        subprocess.run(
-            ["systemctl", "--user", "is-active", "--quiet", "soloist.service"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        ).returncode
-        == 0
-    )
-
-
-def truncate(text, max_len=30):
+def truncate(text, max_len=32):
     return text if len(text) <= max_len else text[: max_len - 1] + "…"
 
 
 def main():
-    if not is_soloist_active():
+    state = sh.get_state(fetch_remote_meta=True)
+    if not state.get("running"):
         print(json.dumps({"text": "", "class": "inactive"}))
         return
 
-    dev = get_device_name()
-    status = run(["playerctl", "-p", "soloist", "status"]).lower()
+    status = state.get("status", "stopped")
+    dev = state.get("device_name", "NixOS")
 
-    if not status or status == "stopped":
+    if status not in ("playing", "paused") or not state.get("uri"):
         print(
             json.dumps(
                 {
@@ -62,25 +33,32 @@ def main():
         )
         return
 
-    title = run(["playerctl", "-p", "soloist", "metadata", "xesam:title"]) or "Unknown Title"
-    artist = run(["playerctl", "-p", "soloist", "metadata", "xesam:artist"])
-    album = run(["playerctl", "-p", "soloist", "metadata", "xesam:album"])
+    title = state.get("title") or state.get("context") or "Spotify"
+    artist = state.get("artist") or ""
+    album = state.get("album") or ""
+    is_active = state.get("is_active", False)
 
     label = f"{artist} - {title}" if artist else title
     escaped = html.escape(truncate(label, 32))
 
-    if status == "playing":
-        text = f" 󰐊 {escaped}"
-        cls = "playing"
-    else:
-        text = f" 󰏤 <i>{escaped}</i>"
-        cls = "paused"
+    # Distinct glyph when controlling remote device (e.g. iPhone) vs local laptop audio
+    src_icon = "" if is_active else ""
 
-    tooltip_lines = [f" Soloist ({status.capitalize()})", f"Title: {title}"]
+    if status == "playing":
+        text = f"{src_icon} 󰐊 {escaped}"
+        cls = "playing" if is_active else "playing remote"
+    else:
+        text = f"{src_icon} 󰏤 <i>{escaped}</i>"
+        cls = "paused" if is_active else "paused remote"
+
+    where = dev if is_active else "Remote device (via Soloist)"
+    tooltip_lines = [f"{src_icon} {where} ({status.capitalize()})", f"Title: {title}"]
     if artist:
         tooltip_lines.append(f"Artist: {artist}")
     if album:
         tooltip_lines.append(f"Album: {album}")
+    elif state.get("context"):
+        tooltip_lines.append(f"Context: {state['context']}")
 
     print(
         json.dumps(
