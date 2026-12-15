@@ -47,6 +47,7 @@
       Description = "Spotify Soloist as an MPRIS player (bars, media keys, playerctl)";
       PartOf = [ "soloist.service" ];
       After = [ "soloist.service" ];
+      ConditionPathExists = "%h/.local/bin/soloist-mpris";
     };
     Service = {
       ExecStart = "%h/.local/bin/soloist-mpris";
