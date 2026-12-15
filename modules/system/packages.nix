@@ -83,7 +83,6 @@ in
     # Core desktop applications
     kitty
     firefox
-    localsend
     antigravity-cli
     nautilus
     gnome-calculator
