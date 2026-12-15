@@ -54,7 +54,9 @@
       ts-off = "sudo systemctl stop tailscaled";
 
       # NixOS Flake + Home Manager workflow
-      nixc = "cd ~/nixos && vim";
+      nixc = "cd ~/nixos && vim .";
+      nixp = "vim ~/nixos/modules/system/packages.nix";
+      nixs = "nix search nixpkgs";
       apply = "nh os switch ~/nixos";
       apply-boot = "nh os boot ~/nixos";
       update = "nix flake update --flake ~/nixos && nh os switch ~/nixos";
@@ -114,7 +116,9 @@
       v = "vim";
       ff = "fastfetch";
       gs = "git status";
-      nixc = "cd ~/nixos && vim";
+      nixc = "cd ~/nixos && vim .";
+      nixp = "vim ~/nixos/modules/system/packages.nix";
+      nixs = "nix search nixpkgs";
       apply = "nh os switch ~/nixos";
       update = "nix flake update --flake ~/nixos && nh os switch ~/nixos";
     };
