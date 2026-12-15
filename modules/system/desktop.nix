@@ -67,6 +67,7 @@
       wl-clipboard
       grim
       slurp
+      satty
       brightnessctl
       playerctl
       libnotify

@@ -49,6 +49,7 @@
       shutdown = "systemctl poweroff";
       wallpaper = "~/.config/sway/scripts/wallpaper.sh --pick";
       screenshot = "~/.config/sway/scripts/screenshot.sh --area";
+      snip = "~/.config/sway/scripts/screenshot.sh --edit";
       ts-on = "sudo systemctl start tailscaled";
       ts-off = "sudo systemctl stop tailscaled";
 

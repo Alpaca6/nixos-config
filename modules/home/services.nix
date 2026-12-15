@@ -83,4 +83,19 @@
     ];
     settings.Keywords = "spotify;music;soloist;connect;";
   };
+
+  # Rofi desktop entry for Satty snipping/annotation tool
+  xdg.desktopEntries.snip = {
+    name = "Snip";
+    genericName = "Screenshot & Annotation Tool";
+    comment = "Select a screen region and annotate it with Satty";
+    exec = "/home/milan/.config/sway/scripts/screenshot.sh --edit";
+    icon = "applets-screenshooter";
+    terminal = false;
+    categories = [
+      "Graphics"
+      "Utility"
+    ];
+    settings.Keywords = "screenshot;snip;satty;capture;annotate;";
+  };
 }
