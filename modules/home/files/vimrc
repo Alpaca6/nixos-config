@@ -12,6 +12,8 @@ set autoindent
 if has('termguicolors')
   set termguicolors
 endif
+set background=dark
+silent! colorscheme habamax
 
 " Enable line highlighting on startup
 set cursorline
@@ -33,19 +35,21 @@ set laststatus=2
 " Define colors (re-applied automatically if you switch colorschemes)
 augroup CursorHighlights
   autocmd!
+  " Inherit Kitty's Matugen terminal background cleanly
+  autocmd ColorScheme,VimEnter * highlight Normal ctermbg=NONE guibg=NONE
+  autocmd ColorScheme,VimEnter * highlight NonText ctermbg=NONE guibg=NONE ctermfg=238 guifg=#444444
+  autocmd ColorScheme,VimEnter * highlight SignColumn ctermbg=NONE guibg=NONE
+  autocmd ColorScheme,VimEnter * highlight EndOfBuffer ctermbg=NONE guibg=NONE ctermfg=black guifg=bg
+
   autocmd ColorScheme,VimEnter * highlight CursorLine cterm=NONE ctermbg=235 guibg=#262626
   autocmd ColorScheme,VimEnter * highlight CursorColumn cterm=NONE ctermbg=235 guibg=#262626
 
   " Subtle low-contrast line numbers
-  autocmd ColorScheme,VimEnter * highlight LineNr ctermfg=240 guifg=#585858
+  autocmd ColorScheme,VimEnter * highlight LineNr ctermbg=NONE guibg=NONE ctermfg=240 guifg=#585858
   autocmd ColorScheme,VimEnter * highlight CursorLineNr cterm=bold ctermfg=248 guifg=#a8a8a8 guibg=#262626
-
-  " Fallback to hide '~' characters on older Vim builds
-  autocmd ColorScheme,VimEnter * highlight EndOfBuffer ctermfg=black guifg=bg
 
   " Subtle whitespace dots and matching brackets
   autocmd ColorScheme,VimEnter * highlight SpecialKey ctermfg=238 guifg=#444444
-  autocmd ColorScheme,VimEnter * highlight NonText ctermfg=238 guifg=#444444
   autocmd ColorScheme,VimEnter * highlight MatchParen cterm=underline ctermbg=237 gui=underline guibg=#3a3a3a
 
   " Muted split borders and status bar
