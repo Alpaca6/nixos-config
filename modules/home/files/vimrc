@@ -1,0 +1,61 @@
+syntax on
+filetype plugin indent on
+
+" 2-space indentation (fixes Tab jumping 8 spaces in Nix files)
+set expandtab
+set tabstop=2
+set shiftwidth=2
+set softtabstop=2
+set autoindent
+
+" Enable truecolor support in modern terminals (falls back gracefully if unsupported)
+if has('termguicolors')
+  set termguicolors
+endif
+
+" Enable line highlighting on startup
+set cursorline
+"set cursorcolumn
+
+" Subtle static line numbers
+set number
+set numberwidth=3
+
+" Connect Vim yank/paste to the system clipboard on Linux/Wayland (and macOS)
+set clipboard=unnamedplus
+
+" Visual polish: replace '~' with space, clean split dividers, subtle whitespace
+silent! set fillchars+=eob:\ ,vert:│
+set list
+set listchars=tab:▸\ ,trail:·
+set laststatus=2
+
+" Define colors (re-applied automatically if you switch colorschemes)
+augroup CursorHighlights
+  autocmd!
+  autocmd ColorScheme,VimEnter * highlight CursorLine cterm=NONE ctermbg=235 guibg=#262626
+  autocmd ColorScheme,VimEnter * highlight CursorColumn cterm=NONE ctermbg=235 guibg=#262626
+
+  " Subtle low-contrast line numbers
+  autocmd ColorScheme,VimEnter * highlight LineNr ctermfg=240 guifg=#585858
+  autocmd ColorScheme,VimEnter * highlight CursorLineNr cterm=bold ctermfg=248 guifg=#a8a8a8 guibg=#262626
+
+  " Fallback to hide '~' characters on older Vim builds
+  autocmd ColorScheme,VimEnter * highlight EndOfBuffer ctermfg=black guifg=bg
+
+  " Subtle whitespace dots and matching brackets
+  autocmd ColorScheme,VimEnter * highlight SpecialKey ctermfg=238 guifg=#444444
+  autocmd ColorScheme,VimEnter * highlight NonText ctermfg=238 guifg=#444444
+  autocmd ColorScheme,VimEnter * highlight MatchParen cterm=underline ctermbg=237 gui=underline guibg=#3a3a3a
+
+  " Muted split borders and status bar
+  autocmd ColorScheme,VimEnter * highlight VertSplit cterm=NONE ctermfg=238 ctermbg=NONE gui=NONE guifg=#444444 guibg=NONE
+  autocmd ColorScheme,VimEnter * highlight StatusLine cterm=NONE ctermfg=248 ctermbg=235 gui=NONE guifg=#a8a8a8 guibg=#262626
+  autocmd ColorScheme,VimEnter * highlight StatusLineNC cterm=NONE ctermfg=240 ctermbg=234 gui=NONE guifg=#585858 guibg=#1c1c1c
+
+  " Hide horizontal line in Insert and Visual modes; show in Normal mode
+  autocmd InsertEnter * set nocursorline
+  autocmd InsertLeave * set cursorline
+  autocmd ModeChanged *:[vV\x16]* set nocursorline
+  autocmd ModeChanged [vV\x16]*:* set cursorline
+augroup END

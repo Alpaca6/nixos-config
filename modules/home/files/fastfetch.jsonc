@@ -1,0 +1,126 @@
+// TUI Fastfetch Configuration (NixOS) - Synchronized with Wallpaper Palette
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "source": "nixos",
+        "type": "builtin",
+        "position": "auto",
+        "color": {
+            "1": "blue",
+            "2": "cyan"
+        },
+        "padding": {
+            "top": 1,
+            "right": 4,
+            "left": 2
+        }
+    },
+    "display": {
+        "separator": " ",
+        "color": {
+            "keys": "blue",
+            "title": "blue"
+        },
+        "disableLinewrap": true
+    },
+    "modules": [
+        {
+            "key": "┌─[ SYSTEM ]──┐",
+            "type": "custom"
+        },
+        {
+            "key": "│ 󰊠 user      │",
+            "type": "title",
+            "format": "{user-name}"
+        },
+        {
+            "key": "│ 󰇅 host      │",
+            "type": "title",
+            "format": "{host-name}"
+        },
+        {
+            "condition": {
+                "!system": "macOS"
+            },
+            "type": "disk",
+            "key": "│  os age    │",
+            "folders": "/",
+            "format": "{create-time:10} [{days}d]"
+        },
+        {
+            "key": "│ 󰅐 uptime    │",
+            "type": "uptime"
+        },
+        {
+            "key": "│  os        │",
+            "type": "os"
+        },
+        {
+            "key": "│  kernel    │",
+            "type": "kernel"
+        },
+        {
+            "key": "│  wm        │",
+            "type": "wm"
+        },
+        {
+            "key": "│  terminal  │",
+            "type": "terminal"
+        },
+        {
+            "key": "│  shell     │",
+            "type": "shell"
+        },
+        {
+            "key": "│ 󰍛 cpu       │",
+            "type": "cpu",
+            "showPeCoreCount": true,
+            "temp": true
+        },
+        {
+            "key": "│ 󰢮 gpu       │",
+            "type": "gpu"
+        },
+        {
+            "key": "│ 󰉉 disk      │",
+            "type": "disk",
+            "folders": "/"
+        },
+        {
+            "key": "│  memory    │",
+            "type": "memory"
+        },
+        {
+            "key": "│ 󱊣 battery   │",
+            "type": "battery"
+        },
+        {
+            "key": "│ 󰩟 local ip  │",
+            "type": "localip",
+            "defaultRouteOnly": true,
+            "showIpv4": true,
+            "showIpv6": false,
+            "showPrefixLen": false,
+            "format": "{ipv4} ({ifname})"
+        },
+        {
+            "key": "│ 󰒄 tailscale │",
+            "type": "command",
+            "shell": "/bin/sh",
+            "text": "ip -4 -o addr show tailscale0 2>/dev/null | awk '{split($4,a,\"/\"); print a[1]}' | grep . || echo 'not started'"
+        },
+        {
+            "key": "├─────────────┤",
+            "type": "custom"
+        },
+        {
+            "key": "│  colors    │",
+            "type": "colors",
+            "symbol": "square"
+        },
+        {
+            "key": "└─────────────┘",
+            "type": "custom"
+        }
+    ]
+}

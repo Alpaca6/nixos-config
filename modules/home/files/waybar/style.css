@@ -1,0 +1,244 @@
+/* -----------------------------------------------------
+ * Polished TUI Statusline Theme for Waybar (Sway)
+ * Terminal / Neovim-inspired monospace statusline aesthetic
+ * ----------------------------------------------------- */
+@import url("/home/milan/.config/waybar/colors.css");
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    border: none;
+    border-radius: 0px;
+    min-height: 0px;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background-color: @surface;
+    color: @on_surface;
+    border-bottom: 1px solid @outline_variant;
+}
+
+/* --- Left: NixOS Branding & Workspaces --- */
+#custom-nixos {
+    color: @on_primary;
+    background-color: @primary;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 0 10px;
+    margin: 2px 0px 2px 6px;
+    border: 1px solid @primary;
+    transition: none;
+}
+
+#custom-nixos:hover {
+    background-color: @on_primary_container;
+    color: @on_primary;
+}
+
+#workspaces {
+    background-color: @surface_container_low;
+    border-top: 1px solid @outline_variant;
+    border-bottom: 1px solid @outline_variant;
+    border-left: 1px solid @outline_variant;
+    border-right: none;
+    margin: 2px 6px 2px 4px;
+    padding: 0;
+}
+
+#workspaces button {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 10px;
+    margin: 0;
+    color: @on_surface_variant;
+    background-color: transparent;
+    border: none;
+    border-right: 1px solid @outline_variant;
+    border-radius: 0px;
+    transition: none;
+}
+
+#workspaces button:hover {
+    color: @primary;
+    background-color: @surface_container;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    color: @on_primary;
+    background-color: @primary;
+    border-right: 1px solid @primary;
+}
+
+#workspaces button.urgent {
+    color: @on_error;
+    background-color: @error;
+    border-right: 1px solid @error;
+}
+
+#custom-sep {
+    color: @outline_variant;
+    padding: 0 4px;
+    font-size: 12px;
+}
+
+/* --- Active Window --- */
+#window {
+    color: @on_surface;
+    background-color: transparent;
+    padding: 0 6px;
+    margin: 2px 0;
+    font-weight: 500;
+}
+
+/* --- Media Player (Soloist) --- */
+#mpris {
+    color: @on_surface;
+    background-color: @surface_container_low;
+    border: 1px solid @outline_variant;
+    padding: 0 10px;
+    margin: 2px 0;
+    font-weight: 600;
+    transition: none;
+}
+
+#mpris:hover {
+    color: @primary;
+    border-color: @primary;
+    background-color: @surface_container;
+}
+
+#mpris.playing {
+    color: @primary;
+    border-color: @primary;
+    font-weight: 700;
+}
+
+#mpris.paused {
+    color: @on_surface_variant;
+}
+
+/* --- Center: Monospace Time Capsule --- */
+#clock {
+    color: @on_surface;
+    font-weight: 600;
+    background-color: @surface_container_low;
+    border: 1px solid @outline_variant;
+    padding: 0 14px;
+    margin: 2px 0;
+}
+
+#clock:hover {
+    color: @primary;
+    border-color: @primary;
+}
+
+/* --- Right: Seamless Telemetry Grid --- */
+#cpu, #memory, #temperature, #pulseaudio, #wireplumber, #battery, #bluetooth, #network, #custom-dnd {
+    color: @on_surface;
+    background-color: @surface_container_low;
+    border-top: 1px solid @outline_variant;
+    border-bottom: 1px solid @outline_variant;
+    border-left: 1px solid @outline_variant;
+    border-right: none;
+    padding: 0 9px;
+    margin: 2px 0;
+    transition: none;
+}
+
+#custom-dnd {
+    border-right: 1px solid @outline_variant;
+}
+
+#cpu:hover, #memory:hover, #temperature:hover, #pulseaudio:hover, #wireplumber:hover, #battery:hover, #bluetooth:hover, #network:hover, #custom-dnd:hover {
+    color: @primary;
+    background-color: @surface_container;
+}
+
+#custom-dnd.dnd {
+    color: @on_error;
+    background-color: @error;
+    border-color: @error;
+    font-weight: bold;
+}
+
+#bluetooth.off, #bluetooth.disabled {
+    color: @on_surface_variant;
+}
+
+#bluetooth.connected {
+    color: @primary;
+    font-weight: bold;
+}
+
+/* State-specific highlights */
+#temperature.critical {
+    color: @on_error;
+    background-color: @error;
+    font-weight: bold;
+}
+
+#pulseaudio.muted, #wireplumber.muted {
+    color: @error;
+}
+
+#battery.charging {
+    color: @on_primary;
+    background-color: @primary;
+    font-weight: bold;
+}
+
+#battery.plugged, #battery.full {
+    color: @primary;
+    font-weight: bold;
+}
+
+#battery.warning {
+    color: @error;
+    background-color: @surface_container_high;
+}
+
+#battery.critical {
+    color: @on_error;
+    background-color: @error;
+    font-weight: bold;
+}
+
+#network.disconnected {
+    color: @error;
+}
+
+/* --- Rightmost: Tray --- */
+#tray {
+    background-color: @surface_container_low;
+    border: 1px solid @outline_variant;
+    padding: 0 8px;
+    margin: 2px 6px 2px 4px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @error;
+}
+
+/* --- Tooltips --- */
+tooltip {
+    background-color: @surface;
+    border: 1px solid @primary;
+    border-radius: 0px;
+    padding: 6px;
+}
+
+tooltip label {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 11px;
+    color: @on_surface;
+}

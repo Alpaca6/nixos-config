@@ -1,0 +1,165 @@
+{ pkgs, ... }:
+
+{
+  programs.zsh = {
+    enable = true;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
+
+    oh-my-zsh = {
+      enable = true;
+      plugins = [
+        "git"
+        "sudo"
+        "web-search"
+        "copyfile"
+        "copybuffer"
+        "dirhistory"
+      ];
+    };
+
+    history = {
+      size = 10000;
+      save = 10000;
+      path = "$HOME/.zsh_history";
+      append = true;
+    };
+
+    sessionVariables = {
+      EDITOR = "vim";
+      FREETYPE_PROPERTIES = "truetype:interpreter-version=40";
+    };
+
+    shellAliases = {
+      ".." = "cd ..";
+      c = "clear";
+      ff = "fastfetch";
+      nf = "fastfetch";
+      pf = "fastfetch";
+      v = "vim";
+      wifi = "nmtui";
+      lock = "~/.config/sway/scripts/lock.sh";
+      shutdown = "systemctl poweroff";
+      wallpaper = "~/.config/sway/scripts/wallpaper.sh --pick";
+      screenshot = "~/.config/sway/scripts/screenshot.sh --area";
+      ts-on = "sudo systemctl start tailscaled";
+      ts-off = "sudo systemctl stop tailscaled";
+
+      # NixOS Flake + Home Manager workflow
+      nixc = "cd ~/nixos && vim";
+      update = "nh os switch";
+      rebuild = "nh os switch";
+      rebuild-boot = "nh os boot";
+      nixup = "nix flake update --flake ~/nixos && nh os switch";
+      nix-diff = "nvd diff /run/booted-system /run/current-system";
+      nix-rollback = "sudo nixos-rebuild switch --rollback";
+      nix-clean = "nh clean all --keep-since 7d --keep 5";
+
+      # Git aliases
+      gs = "git status";
+      ga = "git add";
+      gc = "git commit -m";
+      gp = "git push";
+      gpl = "git pull";
+      gst = "git stash";
+      gsp = "git stash; git pull";
+      gfo = "git fetch origin";
+      gcheck = "git checkout";
+      gcredential = "git config credential.helper store";
+    };
+
+    initContent = ''
+      export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
+      if command -v eza >/dev/null 2>&1; then
+          alias ls='eza -a --icons=always'
+          alias ll='eza -al --icons=always'
+          alias lt='eza -a --tree --level=1 --icons=always'
+      else
+          alias ll='ls -al'
+      fi
+
+      command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zen.toml")"
+
+      if [[ $(tty 2>/dev/null) == *"pts"* ]]; then
+          command -v fastfetch >/dev/null 2>&1 && fastfetch
+      fi
+    '';
+
+    profileExtra = ''
+      if [ -f "$HOME/.config/environment.d/wayland.conf" ]; then
+          set -a
+          source "$HOME/.config/environment.d/wayland.conf"
+          set +a
+      fi
+    '';
+  };
+
+  programs.bash = {
+    enable = true;
+    shellAliases = {
+      ".." = "cd ..";
+      c = "clear";
+      v = "vim";
+      ff = "fastfetch";
+      gs = "git status";
+      nixc = "cd ~/nixos && vim";
+      update = "nh os switch";
+      rebuild = "nh os switch";
+    };
+    initExtra = ''
+      export EDITOR=vim
+      export FREETYPE_PROPERTIES="truetype:interpreter-version=40"
+      export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
+      if command -v eza >/dev/null 2>&1; then
+          alias ls='eza -a --icons=always'
+          alias ll='eza -al --icons=always'
+      else
+          alias ll='ls -al'
+      fi
+
+      command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init bash --config "$HOME/.config/ohmyposh/zen.toml")"
+    '';
+    profileExtra = ''
+      if [ -f "$HOME/.config/environment.d/wayland.conf" ]; then
+          set -a
+          . "$HOME/.config/environment.d/wayland.conf"
+          set +a
+      fi
+    '';
+  };
+
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+  };
+
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+  };
+
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+  };
+
+  programs.yazi = {
+    enable = true;
+    enableZshIntegration = true;
+    shellWrapperName = "y";
+  };
+
+  programs.bat.enable = true;
+
+  # Prompt, Fastfetch, Btop, Vim
+  xdg.configFile."ohmyposh/zen.toml".source = ./files/ohmyposh-zen.toml;
+  xdg.configFile."fastfetch/config.jsonc".source = ./files/fastfetch.jsonc;
+  xdg.configFile."btop/btop.conf".source = ./files/btop.conf;
+  home.file.".vimrc".source = ./files/vimrc;
+}

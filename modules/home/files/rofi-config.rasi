@@ -1,0 +1,213 @@
+/* =====================================================
+ * Polished TUI Application Launcher (Rofi)
+ * Terminal / Telescope-inspired monospace theme
+ * ===================================================== */
+
+configuration {
+    modi:                       "drun,run,filebrowser,window";
+    font:                       "JetBrainsMono Nerd Font 11";
+    show-icons:                 true;
+    display-drun:               " 󰀻 APPS ";
+    display-run:                "  CMDS ";
+    display-filebrowser:        "  FILES ";
+    display-window:             "  WINDOWS ";
+    drun-display-format:        "{name}";
+    hover-select:               false;
+    scroll-method:              1;
+    me-select-entry:            "";
+    me-accept-entry:            "MousePrimary";
+    window-format:              "{w} · {c} · {t}";
+    click-to-exit:              true;
+    close-on-delete:            true;
+    kb-cancel:                  "Escape,MousePrimary";
+}
+
+@theme "~/.config/rofi/colors.rasi"
+
+window {
+    width:                      46em;
+    height:                     24em;
+    transparency:               "real";
+    fullscreen:                 false;
+    enabled:                    true;
+    cursor:                     "default";
+    spacing:                    0em;
+    padding:                    0em;
+    border:                     1px;
+    border-color:               @primary;
+    border-radius:              0px;
+    background-color:           @surface;
+}
+
+mainbox {
+    enabled:                    true;
+    spacing:                    0.4em;
+    padding:                    0.8em;
+    orientation:                vertical;
+    children:                   [ "inputbar", "listview", "mode-switcher" ];
+    background-color:           transparent;
+}
+
+// Input Bar //
+inputbar {
+    enabled:                    true;
+    margin:                     0em 0em 0.4em 0em;
+    padding:                    0.3em 0.5em;
+    border:                     1px;
+    border-color:               @outline-variant;
+    border-radius:              0px;
+    background-color:           @surface-container-low;
+    children:                   [ "prompt", "entry" ];
+}
+
+prompt {
+    enabled:                    true;
+    padding:                    0.2em 0.8em;
+    text-color:                 @on-primary;
+    background-color:           @primary;
+    font:                       "JetBrainsMono Nerd Font Bold 10";
+}
+
+entry {
+    enabled:                    true;
+    padding:                    0.2em 0.8em;
+    text-color:                 @on-surface;
+    cursor:                     text;
+    placeholder:                "search...";
+    placeholder-color:          @on-surface-variant;
+    background-color:           transparent;
+    font:                       "JetBrainsMono Nerd Font 11";
+}
+
+// Listview //
+listview {
+    enabled:                    true;
+    padding:                    0.2em 0em;
+    spacing:                    2px;
+    columns:                    1;
+    lines:                      8;
+    cycle:                      true;
+    dynamic:                    true;
+    scrollbar:                  false;
+    layout:                     vertical;
+    reverse:                    false;
+    fixed-height:               true;
+    fixed-columns:              true;
+    cursor:                     "default";
+    background-color:           transparent;
+    text-color:                 @on-surface;
+}
+
+// Elements //
+element {
+    enabled:                    true;
+    spacing:                    10px;
+    padding:                    0.4em 0.7em;
+    cursor:                     pointer;
+    background-color:           transparent;
+    text-color:                 @on-surface;
+    border-radius:              0px;
+    border:                     0px 0px 0px 3px;
+    border-color:               transparent;
+}
+
+element selected.normal {
+    background-color:           @surface-container;
+    text-color:                 @primary;
+    border-color:               @primary;
+}
+
+element selected.active {
+    background-color:           @surface-container;
+    text-color:                 @primary;
+    border-color:               @primary;
+}
+
+element selected.urgent {
+    background-color:           @surface-container;
+    text-color:                 @error;
+    border-color:               @error;
+}
+
+element normal.normal {
+    background-color:           transparent;
+    text-color:                 @on-surface;
+}
+
+element normal.urgent {
+    background-color:           transparent;
+    text-color:                 @error;
+}
+
+element normal.active {
+    background-color:           transparent;
+    text-color:                 @primary;
+}
+
+element alternate.normal {
+    background-color:           transparent;
+    text-color:                 @on-surface;
+}
+
+element alternate.urgent {
+    background-color:           transparent;
+    text-color:                 @error;
+}
+
+element alternate.active {
+    background-color:           transparent;
+    text-color:                 @primary;
+}
+
+element-icon {
+    size:                       1.2em;
+    cursor:                     inherit;
+    background-color:           transparent;
+    text-color:                 inherit;
+}
+
+element-text {
+    vertical-align:             0.5;
+    horizontal-align:           0.0;
+    cursor:                     inherit;
+    background-color:           transparent;
+    text-color:                 inherit;
+}
+
+// Mode Switcher (Footer) //
+mode-switcher {
+    enabled:                    true;
+    spacing:                    0.4em;
+    padding:                    0.5em 0em 0em 0em;
+    border:                     1px 0px 0px 0px;
+    border-color:               @outline-variant;
+    background-color:           transparent;
+}
+
+button {
+    padding:                    0.25em 0.8em;
+    border-radius:              0px;
+    border:                     1px;
+    border-color:               @outline-variant;
+    cursor:                     pointer;
+    background-color:           @surface-container-low;
+    text-color:                 @on-surface-variant;
+    font:                       "JetBrainsMono Nerd Font 10";
+}
+
+button selected {
+    background-color:           @primary;
+    text-color:                 @on-primary;
+    border-color:               @primary;
+    font:                       "JetBrainsMono Nerd Font Bold 10";
+}
+
+// Error message //
+error-message {
+    text-color:                 @error;
+    background-color:           @surface;
+    border:                     1px;
+    border-color:               @error;
+    padding:                    1em;
+    border-radius:              0px;
+}

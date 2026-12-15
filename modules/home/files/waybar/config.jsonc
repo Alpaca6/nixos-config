@@ -1,0 +1,160 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "margin": 0,
+    "spacing": 4,
+    "modules-left": [
+        "custom/nixos",
+        "sway/workspaces",
+        "custom/sep",
+        "sway/window",
+        "custom/sep",
+        "mpris"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "cpu",
+        "memory",
+        "temperature",
+        "pulseaudio",
+        "battery",
+        "bluetooth",
+        "network",
+        "custom/dnd",
+        "tray"
+    ],
+    "custom/nixos": {
+        "format": "  NIXOS ",
+        "tooltip-format": "NixOS // Sway\nClick: Application Launcher",
+        "on-click": "rofi -show drun"
+    },
+    "custom/sep": {
+        "format": "│",
+        "tooltip": false
+    },
+    "sway/workspaces": {
+        "disable-scroll": false,
+        "all-outputs": true,
+        "format": "{name}"
+    },
+    "sway/window": {
+        "format": "󰘔 {title}",
+        "max-length": 45,
+        "rewrite": {
+            "^$": "sway",
+            "kitty": " terminal",
+            "(.*) — Mozilla Firefox": "󰈹 $1"
+        }
+    },
+    "mpris": {
+        "format": " {status_icon} {dynamic}",
+        "format-paused": " {status_icon} <i>{dynamic}</i>",
+        "format-stopped": " 󰓛 Soloist (Idle)",
+        "player": "soloist",
+        "dynamic-order": ["artist", "title"],
+        "dynamic-len": 30,
+        "dynamic-importance-order": ["title", "artist"],
+        "status-icons": {
+            "playing": "󰐊",
+            "paused": "󰏤",
+            "stopped": "󰓛"
+        },
+        "tooltip-format": " {player} ({status})\nTitle: {title}\nArtist: {artist}\nAlbum: {album}",
+        "on-click": "~/.config/waybar/scripts/media-player-popup.py",
+        "on-click-right": "playerctl -p soloist next",
+        "on-click-middle": "playerctl -p soloist play-pause",
+        "scroll-step": 5.0
+    },
+    "clock": {
+        "format": "{0:%a %d %b}  󱑒 {0:%H:%M:%S}",
+        "interval": 1,
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#81d5cb'><b>{}</b></span>",
+                "days": "<span color='#dde4e2'><b>{}</b></span>",
+                "today": "<span color='#003733' background='#81d5cb'><b>{}</b></span>"
+            }
+        }
+    },
+    "cpu": {
+        "interval": 2,
+        "format": "󰍛 {usage:2}%",
+        "tooltip-format": "CPU Usage: {usage}%\nClick: System Monitor",
+        "on-click": "kitty -e btop"
+    },
+    "memory": {
+        "interval": 2,
+        "format": "󰘚 {percentage:2}%",
+        "tooltip-format": "Memory: {used:0.1f}GiB / {total:0.1f}GiB ({percentage}%)\nClick: System Monitor",
+        "on-click": "kitty -e btop"
+    },
+    "temperature": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+        "input-filename": "temp1_input",
+        "format": "󰔏 {temperatureC}°C",
+        "critical-threshold": 80,
+        "format-critical": "󰔏 {temperatureC}°C!",
+        "tooltip-format": "CPU Core Temperature: {temperatureC}°C"
+    },
+    "pulseaudio": {
+        "format": "󰕾 {volume:2}%",
+        "format-muted": "󰝟 MUT",
+        "format-bluetooth": "󰂰 {volume:2}%",
+        "tooltip-format": "Audio: {volume}% ({desc})\nClick: Audio Mixer",
+        "on-click": "pavucontrol",
+        "scroll-step": 5
+    },
+    "battery": {
+        "bat": "BAT0",
+        "interval": 5,
+        "states": {
+            "warning": 25,
+            "critical": 10
+        },
+        "format": "{icon} {capacity}% [BAT]",
+        "format-charging": "󰂄 {capacity}% [CHR]",
+        "format-plugged": "󰚥 {capacity}% [AC]",
+        "format-full": "󰁹 {capacity}% [FULL]",
+        "format-alt": "{icon} {capacity}%",
+        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "Battery: {capacity}%"
+    },
+    "bluetooth": {
+        "format": "󰂯 ON",
+        "format-disabled": "󰂲 OFF",
+        "format-off": "󰂲 OFF",
+        "format-connected": "󰂱 {device_alias}",
+        "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
+        "tooltip-format": "{controller_alias}\nStatus: {status}\nLeft-click: Toggle Bluetooth\nRight-click: Bluetooth Manager",
+        "tooltip-format-connected": "{controller_alias}\n{device_enumerate}\nLeft-click: Toggle Bluetooth\nRight-click: Bluetooth Manager",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
+        "on-click": "~/.config/sway/scripts/bt-toggle.sh",
+        "on-click-right": "blueman-manager"
+    },
+    "network": {
+        "format-wifi": "󰤨 {signalStrength}%",
+        "format-ethernet": "󰈀 ETH",
+        "format-linked": "󰈀 NO_IP",
+        "format-disconnected": "󰤭 OFF",
+        "tooltip-format": "Interface: {ifname}\nIP: {ipaddr}\nSSID: {essid} ({signalStrength}%)",
+        "on-click": "kitty -e nmtui"
+    },
+    "custom/dnd": {
+        "exec": "~/.config/sway/scripts/dnd-toggle.sh status",
+        "return-type": "json",
+        "signal": 8,
+        "on-click": "~/.config/sway/scripts/dnd-toggle.sh toggle"
+    },
+    "tray": {
+        "icon-size": 14,
+        "spacing": 8
+    }
+}

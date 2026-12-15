@@ -1,0 +1,218 @@
+# =====================================================
+# Lean TUI Sway Configuration (NixOS)
+# Sharp 0px geometry, Matugen palette, zero bloat
+# =====================================================
+
+set $mod Mod4
+
+# Fallback palette (overridden by Matugen colors include)
+set $primary #81d5cb
+set $surface_container #161d1c
+set $surface_container_low #0e1514
+set $on_surface #dde4e2
+set $on_surface_variant #bec9c6
+set $outline_variant #3f4947
+set $error #ffb4ab
+set $error_container #93000a
+set $on_error_container #ffdad6
+
+include colors
+
+# -----------------------------------------------------
+# Typography, Geometry & Colors (Strict TUI Aesthetic)
+# -----------------------------------------------------
+font pango:JetBrainsMono Nerd Font 10
+
+default_border pixel 1
+default_floating_border pixel 1
+titlebar_border_thickness 1
+titlebar_padding 4 2
+hide_edge_borders none
+
+gaps inner 6
+gaps outer 0
+
+# class                 border            backgr.                text                indicator         child_border
+client.focused          $primary          $surface_container     $on_surface         $primary          $primary
+client.focused_inactive $outline_variant  $surface_container_low $on_surface_variant $outline_variant  $outline_variant
+client.unfocused        $outline_variant  $surface_container_low $on_surface_variant $outline_variant  $outline_variant
+client.urgent           $error            $error_container       $on_error_container $error            $error
+
+# -----------------------------------------------------
+# Cursor & Seat
+# -----------------------------------------------------
+seat seat0 xcursor_theme Bibata-Modern-Classic 24
+focus_follows_mouse yes
+floating_modifier $mod normal
+
+# -----------------------------------------------------
+# Outputs (ThinkPad eDP-1 + External 3440x1440 Ultrawide)
+# -----------------------------------------------------
+output eDP-1 resolution 1920x1080@60Hz position 0 0 scale 1
+output DP-1 resolution 3440x1440 position 1920 0 scale 1
+output HDMI-A-1 resolution 3440x1440 position 1920 0 scale 1
+
+# -----------------------------------------------------
+# Input
+# -----------------------------------------------------
+input type:keyboard {
+    xkb_layout us
+    xkb_options grp:alt_shift_toggle
+}
+
+input type:touchpad {
+    natural_scroll enabled
+    tap enabled
+    dwt enabled
+}
+
+# -----------------------------------------------------
+# Applications & Launcher
+# -----------------------------------------------------
+bindsym $mod+Return exec kitty
+bindsym $mod+Space exec rofi -show drun
+bindsym $mod+b exec firefox
+bindsym $mod+e exec nautilus --new-window
+bindsym $mod+c exec gnome-calculator
+bindsym $mod+Ctrl+e exec emote
+
+# -----------------------------------------------------
+# Window Management
+# -----------------------------------------------------
+bindsym $mod+q kill
+bindsym $mod+f fullscreen toggle
+bindsym $mod+t floating toggle
+bindsym $mod+Shift+t focus mode_toggle
+bindsym $mod+j layout toggle split
+bindsym $mod+g layout tabbed
+
+# Focus
+bindsym $mod+Left focus left
+bindsym $mod+Right focus right
+bindsym $mod+Up focus up
+bindsym $mod+Down focus down
+
+# Move / Swap windows
+bindsym $mod+Alt+Left move left
+bindsym $mod+Alt+Right move right
+bindsym $mod+Alt+Up move up
+bindsym $mod+Alt+Down move down
+
+# Resize windows
+bindsym $mod+Shift+Right resize grow width 60px
+bindsym $mod+Shift+Left resize shrink width 60px
+bindsym $mod+Shift+Down resize grow height 60px
+bindsym $mod+Shift+Up resize shrink height 60px
+
+# Scratchpad
+bindsym $mod+s scratchpad show
+bindsym $mod+Shift+s move scratchpad
+
+# Workspaces 1-10
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# -----------------------------------------------------
+# System Actions, Screenshots, Wallpaper & Clipboard
+# -----------------------------------------------------
+bindsym $mod+l exec ~/.config/sway/scripts/lock.sh
+bindsym $mod+Ctrl+l exec ~/.config/sway/scripts/lock.sh
+bindsym $mod+Ctrl+p exec ~/.config/sway/scripts/powermenu.sh
+
+bindsym $mod+Shift+w exec ~/.config/sway/scripts/wallpaper.sh --random
+bindsym $mod+Ctrl+w exec ~/.config/sway/scripts/wallpaper.sh --pick
+
+bindsym $mod+v exec sh -c 'cliphist list | rofi -dmenu -i -p "CLIP" | cliphist decode | wl-copy'
+
+bindsym Print exec ~/.config/sway/scripts/screenshot.sh --area
+bindsym $mod+Print exec ~/.config/sway/scripts/screenshot.sh --area
+bindsym $mod+Alt+f exec ~/.config/sway/scripts/screenshot.sh --full
+bindsym $mod+Alt+s exec ~/.config/sway/scripts/screenshot.sh --copy-area
+bindsym $mod+Alt+a exec ~/.config/sway/scripts/ocr.sh
+
+bindsym $mod+Shift+r reload
+bindsym $mod+Shift+b exec sh -c 'pkill -x .waybar-wrapped 2>/dev/null; pkill -x waybar 2>/dev/null; sleep 0.2; exec waybar'
+
+# -----------------------------------------------------
+# Hardware Keys (Audio, Brightness, Media, Lid Switch)
+# -----------------------------------------------------
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+bindsym --locked XF86MonBrightnessUp exec brightnessctl -e4 -n2 set 5%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl -e4 -n2 set 5%-
+
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPause exec playerctl play-pause
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioPrev exec playerctl previous
+
+bindswitch --reload --locked lid:on exec ~/.config/sway/scripts/clamshell.sh close
+bindswitch --reload --locked lid:off exec ~/.config/sway/scripts/clamshell.sh open
+
+# -----------------------------------------------------
+# Floating Window Rules
+# -----------------------------------------------------
+for_window [app_id="org.pulseaudio.pavucontrol"] floating enable, resize set 700 600, move position center
+for_window [app_id="blueman-manager"] floating enable, resize set 800 600, move position center
+for_window [app_id="nwg-look"] floating enable, resize set 700 600, move position center
+for_window [app_id="nwg-displays"] floating enable, resize set 900 600, move position center
+for_window [app_id="org.gnome.Calculator"] floating enable, resize set 700 600, move position center
+for_window [app_id="xdg-desktop-portal-gtk"] floating enable, resize set 800 600
+for_window [app_id="nm-connection-editor"] floating enable, resize set 800 700, move position center
+for_window [title="^(Picture-in-Picture|Picture in picture)$"] floating enable, sticky enable
+
+# -----------------------------------------------------
+# NixOS System Integration & Autostart
+# -----------------------------------------------------
+include /etc/sway/config.d/*
+
+exec dbus-update-activation-environment --systemd \
+    WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=sway \
+    XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 \
+    FREETYPE_PROPERTIES="truetype:interpreter-version=40" \
+    MOZ_ENABLE_WAYLAND=1 OZONE_PLATFORM=wayland ELECTRON_OZONE_PLATFORM_HINT=wayland \
+    QT_QPA_PLATFORM="wayland;xcb" QT_QPA_PLATFORMTHEME=qt6ct QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \
+    SDL_VIDEODRIVER=wayland GDK_BACKEND="wayland,x11,*"
+
+exec mako
+exec wl-paste --type text --watch cliphist store
+exec wl-paste --type image --watch cliphist store
+exec autotiling
+
+exec ~/.config/sway/scripts/clamshell-inhibit.sh
+exec ~/.config/sway/scripts/clamshell.sh check
+exec ~/.config/sway/scripts/wallpaper.sh --restore
+
+exec swayidle -w \
+    timeout 480 'brightnessctl -s set 10' \
+        resume 'brightnessctl -r' \
+    timeout 600 'loginctl lock-session' \
+    timeout 660 'swaymsg "output * power off"' \
+        resume 'swaymsg "output * power on" && brightnessctl -r' \
+    timeout 1800 'systemctl suspend' \
+    before-sleep 'loginctl lock-session' \
+    lock '~/.config/sway/scripts/lock.sh'
+
+exec_always sh -c 'pkill -x .waybar-wrapped 2>/dev/null; pkill -x waybar 2>/dev/null; sleep 0.2; exec waybar'
