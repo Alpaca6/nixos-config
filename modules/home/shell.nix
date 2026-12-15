@@ -47,10 +47,9 @@
 
       # NixOS Flake + Home Manager workflow
       nixc = "cd ~/nixos && vim";
-      update = "nh os switch";
-      rebuild = "nh os switch";
-      rebuild-boot = "nh os boot";
-      nixup = "nix flake update --flake ~/nixos && nh os switch";
+      apply = "nh os switch";
+      apply-boot = "nh os boot";
+      update = "nix flake update --flake ~/nixos && nh os switch";
       nix-diff = "nvd diff /run/booted-system /run/current-system";
       nix-rollback = "sudo nixos-rebuild switch --rollback";
       nix-clean = "nh clean all --keep-since 7d --keep 5";
@@ -104,8 +103,8 @@
       ff = "fastfetch";
       gs = "git status";
       nixc = "cd ~/nixos && vim";
-      update = "nh os switch";
-      rebuild = "nh os switch";
+      apply = "nh os switch";
+      update = "nix flake update --flake ~/nixos && nh os switch";
     };
     initExtra = ''
       export EDITOR=vim
