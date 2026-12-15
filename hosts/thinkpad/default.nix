@@ -43,8 +43,13 @@
     ];
   };
 
-  # Enable Zsh at system level so it is a valid login shell
-  programs.zsh.enable = true;
+  # Enable Zsh at system level without redundant global compinit/promptinit
+  # (Home Manager / Oh-My-Zsh + Oh-My-Posh handle both once)
+  programs.zsh = {
+    enable = true;
+    enableCompletion = false;
+    promptInit = "";
+  };
 
   # Default editor
   programs.vim = {

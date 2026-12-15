@@ -69,7 +69,7 @@ input type:touchpad {
 # -----------------------------------------------------
 # Applications & Launcher
 # -----------------------------------------------------
-bindsym $mod+Return exec kitty
+bindsym $mod+Return exec kitty -1
 bindsym $mod+Space exec rofi -show drun
 bindsym $mod+b exec firefox
 bindsym $mod+e exec nautilus --new-window

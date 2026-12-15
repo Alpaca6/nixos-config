@@ -1,13 +1,19 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   programs.zsh = {
     enable = true;
+    enableCompletion = false; # Oh-My-Zsh runs compinit once
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
     oh-my-zsh = {
       enable = true;
+      extraConfig = ''
+        ZSH_DISABLE_COMPFIX=true
+        DISABLE_AUTO_UPDATE=true
+        DISABLE_MAGIC_FUNCTIONS=true
+      '';
       plugins = [
         "git"
         "sudo"
@@ -68,23 +74,27 @@
       gcredential = "git config credential.helper store";
     };
 
-    initContent = ''
-      export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+    initContent = lib.mkMerge [
+      # Run fastfetch first so it appears instantaneously before plugins load
+      (lib.mkOrder 500 ''
+        if [[ $(tty 2>/dev/null) == *"pts"* ]]; then
+            command -v fastfetch >/dev/null 2>&1 && fastfetch
+        fi
+      '')
+      ''
+        export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
-      if command -v eza >/dev/null 2>&1; then
-          alias ls='eza -a --icons=always'
-          alias ll='eza -al --icons=always'
-          alias lt='eza -a --tree --level=1 --icons=always'
-      else
-          alias ll='ls -al'
-      fi
+        if command -v eza >/dev/null 2>&1; then
+            alias ls='eza -a --icons=always'
+            alias ll='eza -al --icons=always'
+            alias lt='eza -a --tree --level=1 --icons=always'
+        else
+            alias ll='ls -al'
+        fi
 
-      command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zen.toml")"
-
-      if [[ $(tty 2>/dev/null) == *"pts"* ]]; then
-          command -v fastfetch >/dev/null 2>&1 && fastfetch
-      fi
-    '';
+        command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zen.toml")"
+      ''
+    ];
 
     profileExtra = ''
       if [ -f "$HOME/.config/environment.d/wayland.conf" ]; then
