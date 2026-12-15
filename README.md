@@ -4,7 +4,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 
 ## Repository Layout
 
-- `flake.nix` / `flake.lock` — Flake entry point pinning `nixpkgs` (`nixos-unstable`) and `home-manager`.
+- `flake.nix` / `flake.lock` — Flake entry point pinning `nixpkgs` (`nixos-unstable`) and `home-manager`. Exposes `#nixos` (`x86_64-linux`) and `#nixos-arm` (`aarch64-linux`, e.g. Apple Silicon VMs).
 - `hosts/thinkpad/` — Host configuration (`default.nix`, `hardware-configuration.nix`).
 - `modules/system/` — System modules:
   - `nix.nix` — Flakes, `nh` helper + weekly rollback-safe cleanup (`--keep-since 7d --keep 5`), `nix-ld`, store optimization.
@@ -40,19 +40,38 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 - `Super + L` / `Super + Ctrl + P` — Lock (`swaylock`) / Power menu
 - `Super + Shift + R` / `Super + Shift + B` — Reload Sway / Restart Waybar
 
-## Bootstrap on a Fresh NixOS Install
+## Bootstrap on a Fresh NixOS Install (Bare Metal or VM)
+
+> **Prerequisites:** Make sure `git` is installed (on a minimal install, either add `git` to `/etc/nixos/configuration.nix` or run `nix-shell -p git`).
 
 1. Clone this repository to `~/nixos`:
    ```bash
    git clone https://github.com/Alpaca6/nixos-config.git ~/nixos
    ```
-2. Copy the new machine's `/etc/nixos/hardware-configuration.nix` into `~/nixos/hosts/thinkpad/hardware-configuration.nix` (or add a new host under `hosts/`).
-3. Switch to the flake and reboot (use `#nixos-arm` instead of `#nixos` on ARM64 / Apple Silicon VMs):
+2. **Replace `hardware-configuration.nix` with the new machine's own hardware scan** (do this *after* cloning/pulling — never boot with another machine's disk UUIDs or missing VM modules like `virtio_pci` / `qemu-guest.nix`, and don't commit a VM's hardware file back over your main host):
    ```bash
-   sudo nixos-rebuild switch --flake ~/nixos#nixos --option extra-experimental-features "nix-command flakes"
-   sudo reboot
+   cp /etc/nixos/hardware-configuration.nix ~/nixos/hosts/thinkpad/hardware-configuration.nix
    ```
-4. Restore excluded secrets & runtime state:
+   *(Double-check with `diff -u /etc/nixos/hardware-configuration.nix ~/nixos/hosts/thinkpad/hardware-configuration.nix` — it should output nothing.)*
+3. Stage the new generation for the next boot and reboot:
+   - **x86_64** (ThinkPad / PC):
+     ```bash
+     sudo nixos-rebuild boot --flake ~/nixos#nixos --option extra-experimental-features "nix-command flakes"
+     sudo reboot
+     ```
+   - **ARM64** (Apple Silicon UTM / Parallels / ARM Linux):
+     ```bash
+     sudo nixos-rebuild boot --flake ~/nixos#nixos-arm --option extra-experimental-features "nix-command flakes"
+     sudo reboot
+     ```
+   > **Why `boot` instead of `switch`?** On a fresh TTY-only install, **Ly** is configured to take over `tty1` (`Conflicts=autovt@tty1.service`). Running `switch` from `tty1` will clear your terminal mid-activation as soon as Ly starts; `boot` builds cleanly and boots straight into Ly → Sway.
+   >
+   > **Why `--option extra-experimental-features`?** Newer NixOS (`nixos-rebuild-ng`) does not accept `--extra-experimental-features` directly; pass it via `--option`. Once booted into the flake, flakes are enabled permanently.
+4. **Ongoing rebuilds on ARM64:** Because `apply` (`nh os switch ~/nixos`) defaults to matching the machine's hostname (`nixos`), pass `-H nixos-arm` on ARM machines/VMs:
+   ```bash
+   nh os switch ~/nixos -H nixos-arm
+   ```
+5. Restore excluded secrets & runtime state:
    - `~/.config/soloist/env` (`chmod 600`, containing `SOLOIST_DEVICE_NAME=NixOS` and `SOLOIST_API_KEY=...`)
    - `~/.ssh/` (if used)
    - Pair Tailscale (`ts-on && sudo tailscale up --login-server ...`) and Soloist once.
