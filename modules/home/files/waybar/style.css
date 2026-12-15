@@ -96,7 +96,7 @@ window#waybar {
 }
 
 /* --- Media Player (Soloist) --- */
-#mpris {
+#custom-soloist {
     color: @on_surface;
     background-color: @surface_container_low;
     border: 1px solid @outline_variant;
@@ -106,19 +106,20 @@ window#waybar {
     transition: none;
 }
 
-#mpris:hover {
+#custom-soloist:hover {
     color: @primary;
     border-color: @primary;
     background-color: @surface_container;
 }
 
-#mpris.playing {
+#custom-soloist.playing {
     color: @primary;
     border-color: @primary;
     font-weight: 700;
 }
 
-#mpris.paused {
+#custom-soloist.paused,
+#custom-soloist.stopped {
     color: @on_surface_variant;
 }
 

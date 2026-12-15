@@ -7,6 +7,10 @@
     source = ./files/waybar/media-player-popup.py;
     executable = true;
   };
+  xdg.configFile."waybar/scripts/soloist-status.py" = {
+    source = ./files/waybar/soloist-status.py;
+    executable = true;
+  };
 
   # Run Waybar as a supervised systemd user service so it auto-restarts
   # if PipeWire/portals restart during `update` / `apply`

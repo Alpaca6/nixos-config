@@ -10,7 +10,7 @@
         "custom/sep",
         "sway/window",
         "custom/sep",
-        "mpris"
+        "custom/soloist"
     ],
     "modules-center": [
         "clock"
@@ -49,24 +49,15 @@
             "(.*) — Mozilla Firefox": "󰈹 $1"
         }
     },
-    "mpris": {
-        "format": " {status_icon} {dynamic}",
-        "format-paused": " {status_icon} <i>{dynamic}</i>",
-        "format-stopped": " 󰓛 Soloist (Idle)",
-        "player": "soloist",
-        "dynamic-order": ["artist", "title"],
-        "dynamic-len": 30,
-        "dynamic-importance-order": ["title", "artist"],
-        "status-icons": {
-            "playing": "󰐊",
-            "paused": "󰏤",
-            "stopped": "󰓛"
-        },
-        "tooltip-format": " {player} ({status})\nTitle: {title}\nArtist: {artist}\nAlbum: {album}",
+    "custom/soloist": {
+        "exec": "~/.config/waybar/scripts/soloist-status.py",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 9,
+        "hide-empty-text": true,
         "on-click": "~/.config/waybar/scripts/media-player-popup.py",
         "on-click-right": "playerctl -p soloist next",
-        "on-click-middle": "playerctl -p soloist play-pause",
-        "scroll-step": 5.0
+        "on-click-middle": "playerctl -p soloist play-pause"
     },
     "clock": {
         "format": "{0:%a %d %b}  󱑒 {0:%H:%M:%S}",

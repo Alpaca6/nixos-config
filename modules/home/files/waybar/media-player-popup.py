@@ -41,6 +41,19 @@ from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, GtkLayerShell
 CACHE_DIR = Path.home() / ".cache" / "waybar" / "album_art"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
+def get_device_name():
+    env_file = Path.home() / ".config" / "soloist" / "env"
+    if env_file.is_file():
+        try:
+            for line in env_file.read_text().splitlines():
+                if line.startswith("SOLOIST_DEVICE_NAME="):
+                    val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if val:
+                        return val
+        except Exception:
+            pass
+    return os.uname().nodename
+
 def run_cmd(cmd):
     try:
         return subprocess.check_output(cmd, shell=True, text=True, stderr=subprocess.DEVNULL).strip()
@@ -348,7 +361,7 @@ class MediaPopup(Gtk.Window):
         status = run_cmd("playerctl -p soloist status 2>/dev/null")
         if not status or status.lower() == "stopped":
             self.lbl_title.set_text("Soloist Idle")
-            self.lbl_artist.set_text("Not playing — connect to 'nixos'")
+            self.lbl_artist.set_text(f"Not playing — connect to '{get_device_name()}'")
             self.lbl_album.set_text("")
             self.btn_play.set_label("󰐊 Play")
             self.progress.set_fraction(0.0)
@@ -457,10 +470,8 @@ class MediaPopup(Gtk.Window):
             except Exception:
                 pass
         self.backdrops.clear()
-        # Unmap window so Hyprland plays layersOut slide-up animation
         self.hide()
-        # Allow 300ms for slide animation to complete before process exits
-        GLib.timeout_add(300, self.cleanup_and_quit)
+        self.cleanup_and_quit()
         return False
 
     def cleanup_and_quit(self):
@@ -468,17 +479,21 @@ class MediaPopup(Gtk.Window):
         Gtk.main_quit()
         return False
 
+    def _refresh_once(self):
+        self.update_info()
+        return False
+
     def on_prev(self, btn):
         run_cmd("playerctl -p soloist previous")
-        GLib.timeout_add(100, self.update_info)
+        GLib.timeout_add(150, self._refresh_once)
 
     def on_play_pause(self, btn):
         run_cmd("playerctl -p soloist play-pause")
-        GLib.timeout_add(100, self.update_info)
+        GLib.timeout_add(150, self._refresh_once)
 
     def on_next(self, btn):
         run_cmd("playerctl -p soloist next")
-        GLib.timeout_add(100, self.update_info)
+        GLib.timeout_add(150, self._refresh_once)
 
     def on_key_press(self, widget, event):
         if event.keyval == Gdk.KEY_Escape:
