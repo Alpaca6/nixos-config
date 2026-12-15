@@ -114,17 +114,13 @@ in
     nixfmt
     git
 
-    # Modern TUI & CLI essentials
+    # Modern TUI & CLI essentials (yazi, zoxide, fzf, bat managed via Home Manager)
     fastfetch
     btop
     htop
-    yazi
     eza
-    bat
     ripgrep
     fd
-    fzf
-    zoxide
     tealdeer
     oh-my-posh
     jq
