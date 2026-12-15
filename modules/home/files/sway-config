@@ -150,7 +150,7 @@ bindsym $mod+Alt+s exec ~/.config/sway/scripts/screenshot.sh --copy-area
 bindsym $mod+Alt+a exec ~/.config/sway/scripts/ocr.sh
 
 bindsym $mod+Shift+r reload
-bindsym $mod+Shift+b exec sh -c 'pkill -x .waybar-wrapped 2>/dev/null; pkill -x waybar 2>/dev/null; sleep 0.2; exec waybar'
+bindsym $mod+Shift+b exec systemctl --user restart waybar
 
 # -----------------------------------------------------
 # Hardware Keys (Audio, Brightness, Media, Lid Switch)
@@ -215,4 +215,4 @@ exec swayidle -w \
     before-sleep 'loginctl lock-session' \
     lock '~/.config/sway/scripts/lock.sh'
 
-exec_always sh -c 'pkill -x .waybar-wrapped 2>/dev/null; pkill -x waybar 2>/dev/null; sleep 0.2; exec waybar'
+# Waybar is managed by systemd user service (waybar.service bound to sway-session.target)
