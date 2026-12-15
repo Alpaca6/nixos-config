@@ -4,7 +4,17 @@
   networking = {
     hostName = "nixos";
     networkmanager.enable = true;
-    firewall.enable = true;
+    firewall = {
+      enable = true;
+      allowedUDPPorts = [ 5353 ]; # mDNS discovery (e.g. Spotify Connect / Soloist)
+      # Allow Soloist's ephemeral Zeroconf TCP port from local LAN only
+      extraCommands = ''
+        iptables -A nixos-fw -s 192.168.0.0/16 -p tcp --dport 32768:60999 -j nixos-fw-accept
+      '';
+      extraStopCommands = ''
+        iptables -D nixos-fw -s 192.168.0.0/16 -p tcp --dport 32768:60999 -j nixos-fw-accept || true
+      '';
+    };
   };
 
   # Tailscale (manual start via ts-on / ts-off)

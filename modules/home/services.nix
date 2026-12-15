@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   # Low-battery monitor (oneshot timer, zero idle RAM)
@@ -35,7 +35,7 @@
       EnvironmentFile = "%h/.config/soloist/env";
       ExecStartPre = ''/bin/sh -c 'end=$$(($$(date +%%s) + 120)); while [ "$$(date +%%s)" -lt "$$end" ]; do timeout 3 getent ahosts apresolve.spotify.com >/dev/null 2>&1 && exit 0; sleep 2; done; exit 0' '';
       TimeoutStartSec = "3min";
-      ExecStart = "%h/.local/bin/soloist --device-name \${SOLOIST_DEVICE_NAME} --api-key \${SOLOIST_API_KEY} --cache-size 2048 --ws 127.0.0.1:0";
+      ExecStart = "${pkgs.soloist}/bin/soloist --device-name \${SOLOIST_DEVICE_NAME} --api-key \${SOLOIST_API_KEY} --cache-size 2048 --ws 127.0.0.1:0";
       Restart = "on-failure";
       RestartSec = 10;
       RestartPreventExitStatus = 10;
@@ -54,19 +54,6 @@
       RestartSec = 5;
     };
     Install.WantedBy = [ "soloist.service" ];
-  };
-
-  systemd.user.services.soloist-update = {
-    Unit = {
-      Description = "Update Spotify Soloist before its build expires";
-      After = [ "network-online.target" ];
-      Wants = [ "network-online.target" ];
-    };
-    Service = {
-      Type = "oneshot";
-      ExecStart = "%h/.local/bin/soloist-update";
-      Nice = 10;
-    };
   };
 
   # Rofi desktop entry for Soloist toggle
