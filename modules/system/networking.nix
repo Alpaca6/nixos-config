@@ -7,12 +7,14 @@
     firewall = {
       enable = true;
       allowedUDPPorts = [ 5353 ]; # mDNS discovery (e.g. Spotify Connect / Soloist)
-      # Allow Soloist's ephemeral Zeroconf TCP port from local LAN only
+      # Allow Soloist's dynamic Zeroconf TCP port from local LAN (IPv4 & IPv6 link-local)
       extraCommands = ''
-        iptables -A nixos-fw -s 192.168.0.0/16 -p tcp --dport 32768:60999 -j nixos-fw-accept
+        iptables -A nixos-fw -s 192.168.0.0/16 -p tcp --dport 1024:65535 -j nixos-fw-accept
+        ip6tables -A nixos-fw -s fe80::/10 -p tcp --dport 1024:65535 -j nixos-fw-accept
       '';
       extraStopCommands = ''
-        iptables -D nixos-fw -s 192.168.0.0/16 -p tcp --dport 32768:60999 -j nixos-fw-accept || true
+        iptables -D nixos-fw -s 192.168.0.0/16 -p tcp --dport 1024:65535 -j nixos-fw-accept || true
+        ip6tables -D nixos-fw -s fe80::/10 -p tcp --dport 1024:65535 -j nixos-fw-accept || true
       '';
     };
   };
