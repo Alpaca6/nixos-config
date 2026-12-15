@@ -47,9 +47,9 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
    git clone https://github.com/Alpaca6/nixos-config.git ~/nixos
    ```
 2. Copy the new machine's `/etc/nixos/hardware-configuration.nix` into `~/nixos/hosts/thinkpad/hardware-configuration.nix` (or add a new host under `hosts/`).
-3. Switch to the flake and reboot:
+3. Switch to the flake and reboot (use `#nixos-arm` instead of `#nixos` on ARM64 / Apple Silicon VMs):
    ```bash
-   sudo nixos-rebuild switch --flake ~/nixos#nixos --extra-experimental-features "nix-command flakes"
+   sudo nixos-rebuild switch --flake ~/nixos#nixos --option extra-experimental-features "nix-command flakes"
    sudo reboot
    ```
 4. Restore excluded secrets & runtime state:

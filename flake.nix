@@ -18,26 +18,50 @@
       ...
     }:
     let
-      system = "x86_64-linux";
+      mkHost =
+        {
+          system,
+          extraModules ? [ ],
+        }:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit self; };
+          modules = [
+            ./hosts/thinkpad
+            { nixpkgs.hostPlatform = system; }
+
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "hm-backup";
+                extraSpecialArgs = { inherit self; };
+                users.milan = import ./modules/home;
+              };
+            }
+          ]
+          ++ extraModules;
+        };
     in
     {
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit self; };
-        modules = [
-          ./hosts/thinkpad
+      nixosConfigurations = {
+        nixos = mkHost { system = "x86_64-linux"; };
 
-          home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "hm-backup";
-              extraSpecialArgs = { inherit self; };
-              users.milan = import ./modules/home;
-            };
-          }
-        ];
+        nixos-arm = mkHost {
+          system = "aarch64-linux";
+          extraModules = [
+            (
+              { lib, pkgs, ... }:
+              {
+                # Use the default cached kernel on ARM instead of building linuxPackages_latest
+                boot.kernelPackages = pkgs.linuxPackages;
+                hardware.cpu.amd.updateMicrocode = lib.mkForce false;
+                hardware.cpu.intel.updateMicrocode = lib.mkForce false;
+              }
+            )
+          ];
+        };
       };
     };
 }

@@ -106,10 +106,10 @@ in
     "w /sys/class/power_supply/BAT0/charge_control_end_threshold - - - - 80"
   ];
 
-  # AMD Radeon Vega graphics
+  # Graphics (32-bit driver support on x86_64 only)
   hardware.graphics = {
     enable = true;
-    enable32Bit = true;
+    enable32Bit = pkgs.stdenv.hostPlatform.isx86_64;
   };
 
   # Bluetooth (powered off at boot, toggled via Waybar)
