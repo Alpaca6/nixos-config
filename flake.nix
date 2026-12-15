@@ -52,10 +52,8 @@
           system = "aarch64-linux";
           extraModules = [
             (
-              { lib, pkgs, ... }:
+              { lib, ... }:
               {
-                # Use the default cached kernel on ARM instead of building linuxPackages_latest
-                boot.kernelPackages = pkgs.linuxPackages;
                 hardware.cpu.amd.updateMicrocode = lib.mkForce false;
                 hardware.cpu.intel.updateMicrocode = lib.mkForce false;
               }
