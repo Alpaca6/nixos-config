@@ -172,6 +172,7 @@
   # Prompt, Fastfetch, Btop, Vim
   xdg.configFile."ohmyposh/zen.toml".source = ./files/ohmyposh-zen.toml;
   xdg.configFile."fastfetch/config.jsonc".source = ./files/fastfetch.jsonc;
+  xdg.configFile."fastfetch/nixos-logo.txt".source = ./files/nixos-logo.txt;
   xdg.configFile."btop/btop.conf".source = ./files/btop.conf;
   home.file.".vimrc".source = ./files/vimrc;
 }
