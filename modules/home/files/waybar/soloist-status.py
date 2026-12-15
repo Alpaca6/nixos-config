@@ -42,7 +42,7 @@ def main():
     label = f"{artist} - {title}" if artist else title
     escaped = html.escape(truncate(label, 32))
 
-    # Distinct glyph when controlling remote device (e.g. iPhone) vs local laptop audio
+    # Icon for local vs remote playback
     src_icon = "" if is_active else ""
 
     if status == "playing":

@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # Low-battery monitor (oneshot timer, zero idle RAM)
+  # Low-battery monitor
   systemd.user.services.low-battery = {
     Unit.Description = "Low-Battery Monitor";
     Service = {
@@ -20,7 +20,7 @@
     Install.WantedBy = [ "timers.target" ];
   };
 
-  # Soloist headless Spotify Connect + MPRIS user services (manual start via Rofi)
+  # Soloist
   systemd.user.services.soloist = {
     Unit = {
       Description = "Spotify Soloist: this computer as a Spotify Connect speaker";
@@ -57,7 +57,7 @@
     Install.WantedBy = [ "soloist.service" ];
   };
 
-  # Rofi desktop entry for Soloist toggle
+  # Desktop entries
   xdg.desktopEntries.soloist = {
     name = "Soloist";
     genericName = "Spotify Connect";
@@ -72,7 +72,6 @@
     settings.Keywords = "spotify;music;soloist;connect;";
   };
 
-  # Rofi desktop entry for Satty snipping/annotation tool
   xdg.desktopEntries.snip = {
     name = "Snip";
     genericName = "Screenshot & Annotation Tool";

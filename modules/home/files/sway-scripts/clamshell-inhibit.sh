@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Clamshell logind inhibitor daemon for Sway
-# Prevents systemd-logind from unconditionally suspending on lid close,
-# allowing Sway's bindswitch lid handler to manage clamshell mode dynamically.
+# Inhibit logind lid suspend so Sway handles clamshell mode
 
 if pgrep -f "systemd-inhibit --what=handle-lid-switch" >/dev/null; then
     exit 0

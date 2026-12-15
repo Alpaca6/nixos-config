@@ -84,7 +84,7 @@ def fetch_track_metadata(uri):
     meta = {"title": "", "artist": "", "album": "", "art_url": ""}
     web_url = f"https://open.spotify.com/{kind}/{item_id}"
 
-    # 1. Public Spotify oEmbed (fast JSON with title + 300x300 thumbnail_url)
+    # Spotify oEmbed
     try:
         oembed_url = (
             "https://open.spotify.com/oembed?url="
@@ -96,7 +96,7 @@ def fetch_track_metadata(uri):
     except Exception:
         pass
 
-    # 2. Public OpenGraph meta tags for artist + album
+    # OpenGraph metadata
     try:
         page = _http_get(web_url, timeout=2.5)
         og_title = re.search(
@@ -244,7 +244,7 @@ def refresh_waybar():
 
 
 def control(action):
-    """Send a control command via soloist ctl (works for both local & remote devices)."""
+    """Send a playback command via soloist ctl."""
     if action == "play-pause":
         st = get_state(fetch_remote_meta=False)
         cmd = "pause" if st.get("status") == "playing" else "play"

@@ -3,7 +3,7 @@
 {
   programs.zsh = {
     enable = true;
-    enableCompletion = false; # Oh-My-Zsh runs compinit once
+    enableCompletion = false; # Handled by Oh-My-Zsh
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
@@ -53,7 +53,7 @@
       ts-on = "sudo systemctl start tailscaled";
       ts-off = "sudo systemctl stop tailscaled";
 
-      # NixOS Flake + Home Manager workflow
+      # NixOS
       nixc = "cd ~/nixos && vim .";
       nixp = "vim ~/nixos/modules/system/packages.nix";
       nixs = "nix search nixpkgs";
@@ -64,7 +64,7 @@
       nix-rollback = "sudo nixos-rebuild switch --rollback";
       nix-clean = "nh clean all --keep-since 7d --keep 5";
 
-      # Git aliases
+      # Git
       gs = "git status";
       ga = "git add";
       gc = "git commit -m";
@@ -78,7 +78,7 @@
     };
 
     initContent = lib.mkMerge [
-      # Run fastfetch first so it appears instantaneously before plugins load
+      # Run fastfetch before plugins load
       (lib.mkOrder 500 ''
         if [[ $(tty 2>/dev/null) == *"pts"* ]]; then
             command -v fastfetch >/dev/null 2>&1 && fastfetch

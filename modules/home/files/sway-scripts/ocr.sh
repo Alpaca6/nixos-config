@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lightweight OCR text extractor for Sway (grim + slurp + magick + tesseract + wl-copy)
+# Screen region OCR to clipboard
 
 set -euo pipefail
 

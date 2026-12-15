@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Unified media control: controls Soloist (both local & remote devices like iPhone)
-# when active, otherwise falls back to playerctl for browser/other media players.
+# Media control (Soloist when active, otherwise playerctl)
 set -euo pipefail
 
 ACTION="${1:-play-pause}"
@@ -29,7 +28,7 @@ if systemctl --user is-active --quiet soloist.service; then
     fi
 fi
 
-# Fallback to generic MPRIS players (Firefox, VLC, etc.)
+# Fallback to MPRIS
 case "$ACTION" in
     play-pause)    playerctl play-pause >/dev/null 2>&1 || true ;;
     next)          playerctl next >/dev/null 2>&1 || true ;;

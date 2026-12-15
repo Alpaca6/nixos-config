@@ -1,7 +1,4 @@
-/* =====================================================
- * Polished TUI Application Launcher (Rofi)
- * Terminal / Telescope-inspired monospace theme
- * ===================================================== */
+/* Rofi configuration */
 
 configuration {
     modi:                       "drun,run,filebrowser,window";
@@ -174,7 +171,7 @@ element-text {
     text-color:                 inherit;
 }
 
-// Mode Switcher (Footer) //
+// Mode Switcher //
 mode-switcher {
     enabled:                    true;
     spacing:                    0.4em;

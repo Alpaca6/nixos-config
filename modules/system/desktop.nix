@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  # Audio (PipeWire + WirePlumber)
+  # Audio
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
@@ -11,7 +11,7 @@
     wireplumber.enable = true;
   };
 
-  # Display Manager (Ly TUI)
+  # Display manager
   services.displayManager.ly = {
     enable = true;
     x11Support = false;
@@ -37,7 +37,7 @@
     };
   };
 
-  # Window Manager (Sway Wayland)
+  # Sway
   programs.sway = {
     enable = true;
     wrapperFeatures.gtk = true;
@@ -74,7 +74,7 @@
     ];
   };
 
-  # Polkit GNOME authentication agent for Sway
+  # Polkit authentication agent
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "polkit-gnome-authentication-agent-1";
     wantedBy = [ "graphical-session.target" ];
@@ -89,13 +89,13 @@
     };
   };
 
-  # Qt Theming (qt6ct + built-in Fusion, zero KDE/Breeze)
+  # Qt theming
   qt = {
     enable = true;
     platformTheme = "qt5ct";
   };
 
-  # Expose qt6ct color schemes and GI typelibs (for Waybar GTK3 LayerShell popup)
+  # Expose qt6ct themes & GObject typelibs
   environment.pathsToLink = [
     "/share/qt6ct"
     "/lib/girepository-1.0"
@@ -105,7 +105,7 @@
     GI_TYPELIB_PATH = "/run/current-system/sw/lib/girepository-1.0";
   };
 
-  # Fonts & Crisp Grayscale Fontconfig
+  # Fonts
   fonts = {
     packages = with pkgs; [
       nerd-fonts.jetbrains-mono

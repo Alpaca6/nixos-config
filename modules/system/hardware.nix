@@ -74,7 +74,7 @@ let
   '';
 in
 {
-  # ThinkPad ACPI fan control + CLI helper
+  # ThinkPad fan control
   boot.extraModprobeConfig = ''
     options thinkpad_acpi fan_control=1
   '';
@@ -84,7 +84,7 @@ in
     fan
   ];
 
-  # ZRAM Swap & VM tuning
+  # ZRAM & VM tuning
   zramSwap = {
     enable = true;
     algorithm = "zstd";
@@ -97,22 +97,22 @@ in
     "vm.page-cluster" = 0;
   };
 
-  # Prevent hard freezes under memory pressure
+  # OOM killer
   services.earlyoom.enable = true;
 
-  # ThinkPad battery charge thresholds (75% start / 80% stop)
+  # Battery charge thresholds
   systemd.tmpfiles.rules = [
     "w /sys/class/power_supply/BAT0/charge_control_start_threshold - - - - 75"
     "w /sys/class/power_supply/BAT0/charge_control_end_threshold - - - - 80"
   ];
 
-  # Graphics (32-bit driver support on x86_64 only)
+  # Graphics
   hardware.graphics = {
     enable = true;
     enable32Bit = pkgs.stdenv.hostPlatform.isx86_64;
   };
 
-  # Bluetooth (powered off at boot, toggled via Waybar)
+  # Bluetooth
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = false;
@@ -124,7 +124,7 @@ in
   };
   services.blueman.enable = true;
 
-  # Power, firmware (LVFS for ThinkPad), and removable storage
+  # Power, firmware & storage
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
   services.fwupd.enable = true;

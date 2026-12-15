@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path.home() / ".config" / "waybar" / "scripts"))
 import soloist_helper as sh
 
-# Single-instance toggle mechanism
+# Single-instance toggle
 PID_FILE = Path("/tmp/waybar-media-popup.pid")
 if PID_FILE.exists():
     try:
@@ -41,7 +41,7 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class BackdropWindow(Gtk.Window):
-    """Transparent fullscreen layer surface to immediately detect clicks outside the popup."""
+    """Fullscreen transparent layer to capture outside clicks."""
 
     def __init__(self, monitor, on_click_callback):
         super().__init__()
@@ -177,7 +177,7 @@ class MediaPopup(Gtk.Window):
         self.progress.set_fraction(0.0)
         details_box.pack_start(self.progress, False, False, 0)
 
-        # Time indicators + active/remote badge
+        # Timestamps and source
         time_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.lbl_pos = Gtk.Label(label="00:00")
         self.lbl_pos.set_name("track-time")
@@ -190,7 +190,7 @@ class MediaPopup(Gtk.Window):
         time_box.pack_end(self.lbl_len, False, False, 0)
         details_box.pack_start(time_box, False, False, 0)
 
-        # Buttons Row
+        # Controls
         ctrl_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         ctrl_box.set_name("controls-row")
         details_box.pack_start(ctrl_box, False, False, 0)
@@ -381,7 +381,7 @@ class MediaPopup(Gtk.Window):
                 self.set_placeholder_art()
             return True
 
-        # Fetch uncached remote metadata in background so GTK never stalls
+        # Fetch remote metadata asynchronously
         if not state.get("title") and self.fetching_uri != uri:
             self._fetch_meta_async(uri)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Toggle Soloist Spotify Connect + MPRIS bridge on/off
+# Toggle Soloist service
 set -euo pipefail
 
 refresh_waybar() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Minimal TUI Power Menu via Rofi (zero idle daemon overhead)
+# Rofi power menu
 
 set -euo pipefail
 

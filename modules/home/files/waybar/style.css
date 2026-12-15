@@ -1,7 +1,4 @@
-/* -----------------------------------------------------
- * Polished TUI Statusline Theme for Waybar (Sway)
- * Terminal / Neovim-inspired monospace statusline aesthetic
- * ----------------------------------------------------- */
+/* Waybar styles */
 @import url("/home/milan/.config/waybar/colors.css");
 
 * {
@@ -21,7 +18,7 @@ window#waybar {
     border-bottom: 1px solid @outline_variant;
 }
 
-/* --- Left: NixOS Branding & Workspaces --- */
+/* Left */
 #custom-nixos {
     color: @on_primary;
     background-color: @primary;
@@ -86,7 +83,7 @@ window#waybar {
     font-size: 12px;
 }
 
-/* --- Active Window --- */
+/* Window */
 #window {
     color: @on_surface;
     background-color: transparent;
@@ -95,7 +92,7 @@ window#waybar {
     font-weight: 500;
 }
 
-/* --- Media Player (Soloist) --- */
+/* Media */
 #custom-soloist {
     color: @on_surface;
     background-color: @surface_container_low;
@@ -123,7 +120,7 @@ window#waybar {
     color: @on_surface_variant;
 }
 
-/* --- Center: Monospace Time Capsule --- */
+/* Clock */
 #clock {
     color: @on_surface;
     font-weight: 600;
@@ -138,7 +135,7 @@ window#waybar {
     border-color: @primary;
 }
 
-/* --- Right: Seamless Telemetry Grid --- */
+/* Right */
 #cpu, #memory, #temperature, #pulseaudio, #wireplumber, #battery, #bluetooth, #network, #custom-dnd {
     color: @on_surface;
     background-color: @surface_container_low;
@@ -176,7 +173,7 @@ window#waybar {
     font-weight: bold;
 }
 
-/* State-specific highlights */
+/* States */
 #temperature.critical {
     color: @on_error;
     background-color: @error;
@@ -213,7 +210,7 @@ window#waybar {
     color: @error;
 }
 
-/* --- Rightmost: Tray --- */
+/* Tray */
 #tray {
     background-color: @surface_container_low;
     border: 1px solid @outline_variant;
@@ -230,7 +227,7 @@ window#waybar {
     background-color: @error;
 }
 
-/* --- Tooltips --- */
+/* Tooltips */
 tooltip {
     background-color: @surface;
     border: 1px solid @primary;

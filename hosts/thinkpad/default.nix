@@ -10,7 +10,7 @@
     ../../modules/system/packages.nix
   ];
 
-  # Bootloader (5s menu with up to 10 rollback generations)
+  # Bootloader
   boot.loader = {
     timeout = 5;
     efi.canTouchEfiVariables = true;
@@ -22,7 +22,7 @@
 
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
-  # Locale & Timezone
+  # Locale & timezone
   time.timeZone = "Europe/Brussels";
   i18n.defaultLocale = "en_US.UTF-8";
 
@@ -31,7 +31,7 @@
     variant = "";
   };
 
-  # User Account
+  # User account
   users.users.milan = {
     isNormalUser = true;
     description = "Milan";
@@ -43,8 +43,7 @@
     ];
   };
 
-  # Enable Zsh at system level without redundant global compinit/promptinit
-  # (Home Manager / Oh-My-Zsh + Oh-My-Posh handle both once)
+  # Zsh (completion and prompt managed by Home Manager)
   programs.zsh = {
     enable = true;
     enableCompletion = false;
@@ -57,11 +56,10 @@
     defaultEditor = true;
   };
 
-  # Keep journald logs bounded
+  # Journald
   services.journald.settings.Journal = {
     SystemMaxUse = "200M";
   };
 
-  # Do NOT change this value
   system.stateVersion = "26.11";
 }

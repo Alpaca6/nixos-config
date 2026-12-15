@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lock screen helper for Sway
+# Screen lock
 set -euo pipefail
 
 CACHE_FILE="$HOME/.cache/sway/current_wallpaper"

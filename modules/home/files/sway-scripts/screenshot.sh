@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lightweight screenshot & snipping helper for Sway (grim + slurp + satty + wl-copy)
+# Screenshot and annotation helper
 # Usage: screenshot.sh [--full | --area | --copy-area | --edit]
 
 set -euo pipefail

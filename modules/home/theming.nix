@@ -1,7 +1,12 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  # Cursor theme (slim, sharp flat TUI cursor)
+  # Cursor theme
   home.pointerCursor = {
     enable = true;
     name = "phinger-cursors-dark";
@@ -11,7 +16,7 @@
     x11.enable = true;
   };
 
-  # Declarative GTK 2/3/4 (leaves colors.css writable for live Matugen updates)
+  # GTK
   gtk = {
     enable = true;
     theme = {
@@ -78,7 +83,7 @@
     };
   };
 
-  # Qt6ct (built-in Fusion + kora icons + darker palette)
+  # Qt6ct
   xdg.configFile."qt6ct/qt6ct.conf".text = ''
     [Appearance]
     color_scheme_path=/run/current-system/sw/share/qt6ct/colors/darker.conf
@@ -107,7 +112,7 @@
     ignored_applications=@Invalid()
   '';
 
-  # XSettingsd & Fontconfig
+  # XSettingsd & fontconfig
   xdg.configFile."xsettingsd/xsettingsd.conf".text = ''
     Net/ThemeName "Adwaita"
     Net/IconThemeName "kora"
@@ -122,7 +127,7 @@
 
   xdg.configFile."fontconfig/fonts.conf".source = ./files/fonts.conf;
 
-  # Matugen config & templates (outputs stay writable in ~/.config!)
+  # Matugen
   xdg.configFile."matugen/config.toml".source = ./files/matugen/config.toml;
   xdg.configFile."matugen/templates" = {
     source = ./files/matugen/templates;
@@ -133,13 +138,13 @@
     executable = true;
   };
 
-  # Wallpapers (declarative, non-Portal)
+  # Wallpapers
   home.file."Pictures/wallpapers" = {
     source = ../../assets/wallpapers;
     recursive = true;
   };
 
-  # Ensure Matugen output files exist on fresh boot/activation without clobbering live theme
+  # Generate initial Matugen theme if missing
   home.activation.initMatugen = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mkdir -p "$HOME/.cache/sway" "$HOME/.config/sway" "$HOME/.config/swaylock" \
       "$HOME/.config/mako" "$HOME/.config/waybar" "$HOME/.config/rofi" \

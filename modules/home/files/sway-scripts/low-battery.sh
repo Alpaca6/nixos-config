@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-shot low-battery monitor (triggered every 2m by low-battery.timer, zero idle RAM)
+# Low-battery notification check
 set -euo pipefail
 
 BAT="/sys/class/power_supply/BAT0"

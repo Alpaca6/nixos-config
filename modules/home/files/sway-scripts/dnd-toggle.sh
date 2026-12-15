@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Do-Not-Disturb toggle & Waybar JSON status helper for mako
+# Do-Not-Disturb toggle and Waybar status for mako
 set -euo pipefail
 
 is_dnd() {

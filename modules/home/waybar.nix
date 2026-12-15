@@ -13,8 +13,7 @@
     executable = true;
   };
 
-  # Run Waybar as a supervised systemd user service so it auto-restarts
-  # if PipeWire/portals restart during `update` / `apply`
+  # Waybar user service
   systemd.user.services.waybar = {
     Unit = {
       Description = "Waybar status bar for Sway";

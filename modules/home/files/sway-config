@@ -1,11 +1,8 @@
-# =====================================================
-# Lean TUI Sway Configuration (NixOS)
-# Sharp 0px geometry, Matugen palette, zero bloat
-# =====================================================
+# Sway configuration
 
 set $mod Mod4
 
-# Fallback palette (overridden by Matugen colors include)
+# Fallback palette
 set $primary #81d5cb
 set $surface_container #161d1c
 set $surface_container_low #0e1514
@@ -18,9 +15,7 @@ set $on_error_container #ffdad6
 
 include colors
 
-# -----------------------------------------------------
-# Typography, Geometry & Colors (Strict TUI Aesthetic)
-# -----------------------------------------------------
+# Appearance
 font pango:JetBrainsMono Nerd Font 10
 
 default_border pixel 1
@@ -38,23 +33,17 @@ client.focused_inactive $outline_variant  $surface_container_low $on_surface_var
 client.unfocused        $outline_variant  $surface_container_low $on_surface_variant $outline_variant  $outline_variant
 client.urgent           $error            $error_container       $on_error_container $error            $error
 
-# -----------------------------------------------------
-# Cursor & Seat
-# -----------------------------------------------------
+# Cursor & seat
 seat seat0 xcursor_theme phinger-cursors-dark 24
 focus_follows_mouse yes
 floating_modifier $mod normal
 
-# -----------------------------------------------------
-# Outputs (ThinkPad eDP-1 + External 3440x1440 Ultrawide)
-# -----------------------------------------------------
+# Outputs
 output eDP-1 resolution 1920x1080@60Hz position 0 0 scale 1
 output DP-1 resolution 3440x1440 position 1920 0 scale 1
 output HDMI-A-1 resolution 3440x1440 position 1920 0 scale 1
 
-# -----------------------------------------------------
 # Input
-# -----------------------------------------------------
 input type:keyboard {
     xkb_layout us
     xkb_options grp:alt_shift_toggle
@@ -66,9 +55,7 @@ input type:touchpad {
     dwt enabled
 }
 
-# -----------------------------------------------------
-# Applications & Launcher
-# -----------------------------------------------------
+# Applications
 bindsym $mod+Return exec kitty -1
 bindsym $mod+Space exec rofi -show drun
 bindsym $mod+b exec firefox
@@ -76,9 +63,7 @@ bindsym $mod+e exec nautilus --new-window
 bindsym $mod+c exec gnome-calculator
 bindsym $mod+Ctrl+e exec emote
 
-# -----------------------------------------------------
-# Window Management
-# -----------------------------------------------------
+# Window management
 bindsym $mod+q kill
 bindsym $mod+f fullscreen toggle
 bindsym $mod+t floating toggle
@@ -131,9 +116,7 @@ bindsym $mod+Shift+8 move container to workspace number 8
 bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+Shift+0 move container to workspace number 10
 
-# -----------------------------------------------------
-# System Actions, Screenshots, Wallpaper & Clipboard
-# -----------------------------------------------------
+# System, screenshots & clipboard
 bindsym $mod+l exec ~/.config/sway/scripts/lock.sh
 bindsym $mod+Ctrl+l exec ~/.config/sway/scripts/lock.sh
 bindsym $mod+Ctrl+p exec ~/.config/sway/scripts/powermenu.sh
@@ -154,9 +137,7 @@ bindsym $mod+Alt+a exec ~/.config/sway/scripts/ocr.sh
 bindsym $mod+Shift+r reload
 bindsym $mod+Shift+b exec systemctl --user restart waybar
 
-# -----------------------------------------------------
-# Hardware Keys (Audio, Brightness, Media, Lid Switch)
-# -----------------------------------------------------
+# Hardware keys
 bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
 bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
 bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
@@ -173,9 +154,7 @@ bindsym --locked XF86AudioPrev exec ~/.config/sway/scripts/media-ctl.sh prev
 bindswitch --reload --locked lid:on exec ~/.config/sway/scripts/clamshell.sh close
 bindswitch --reload --locked lid:off exec ~/.config/sway/scripts/clamshell.sh open
 
-# -----------------------------------------------------
-# Floating Window Rules
-# -----------------------------------------------------
+# Floating rules
 for_window [app_id="org.pulseaudio.pavucontrol"] floating enable, resize set 700 600, move position center
 for_window [app_id="blueman-manager"] floating enable, resize set 800 600, move position center
 for_window [app_id="nwg-look"] floating enable, resize set 700 600, move position center
@@ -186,9 +165,7 @@ for_window [app_id="nm-connection-editor"] floating enable, resize set 800 700, 
 for_window [app_id="com.gabm.satty"] floating enable, move position center
 for_window [title="^(Picture-in-Picture|Picture in picture)$"] floating enable, sticky enable
 
-# -----------------------------------------------------
-# NixOS System Integration & Autostart
-# -----------------------------------------------------
+# Autostart
 include /etc/sway/config.d/*
 
 exec dbus-update-activation-environment --systemd \
@@ -218,4 +195,4 @@ exec swayidle -w \
     before-sleep 'loginctl lock-session' \
     lock '~/.config/sway/scripts/lock.sh'
 
-# Waybar is managed by systemd user service (waybar.service bound to sway-session.target)
+# Waybar runs via waybar.service

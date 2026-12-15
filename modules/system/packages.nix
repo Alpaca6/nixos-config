@@ -8,7 +8,7 @@ let
 in
 {
   environment.systemPackages = with pkgs; [
-    # Core desktop applications
+    # Desktop applications
     kitty
     firefox
     antigravity-cli
@@ -16,7 +16,7 @@ in
     wireshark
     soloist
 
-    # Desktop utilities & theming 
+    # Desktop utilities & theming
     matugen
     pavucontrol
     networkmanagerapplet
@@ -34,14 +34,14 @@ in
     gnome-themes-extra
     adwaita-icon-theme
 
-    # Nix & dev tooling
+    # Nix & dev tools
     nvd
     nix-output-monitor
     nixfmt
     git
     gh
 
-    # Modern TUI & CLI essentials (yazi, zoxide, fzf, bat managed via Home Manager)
+    # CLI & TUI tools
     fastfetch
     btop
     htop
@@ -64,7 +64,7 @@ in
     usbutils
     lsof
 
-    # Python + GTK3 LayerShell (for Waybar media popup)
+    # Python + GTK3 LayerShell
     pythonWithGtk
     gtk3
     gtk-layer-shell

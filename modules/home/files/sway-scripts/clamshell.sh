@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Clamshell mode handler for Sway
-# Disables eDP-1 when lid closes with an external monitor connected;
-# locks & suspends if no external monitor is attached.
+# Clamshell mode handler
 
 set -u
 

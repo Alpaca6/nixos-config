@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Toggle Bluetooth radio power on/off cleanly without sudo (uses rfkill + BlueZ D-Bus)
+# Toggle Bluetooth power via rfkill and BlueZ
 set -euo pipefail
 
 is_powered() {
