@@ -25,6 +25,7 @@
       ];
     };
     Service = {
+      Environment = "NEWT_COLORS_FILE=%h/.config/newt/palette";
       ExecStart = "${pkgs.waybar}/bin/waybar";
       ExecReload = "${pkgs.coreutils}/bin/kill -SIGUSR2 $MAINPID";
       Restart = "on-failure";

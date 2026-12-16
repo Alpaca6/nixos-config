@@ -35,6 +35,7 @@
       EDITOR = "vim";
       FREETYPE_PROPERTIES = "truetype:interpreter-version=40";
       NH_FLAKE = "/home/milan/nixos";
+      NEWT_COLORS_FILE = "/home/milan/.config/newt/palette";
     };
 
     shellAliases = {
@@ -126,6 +127,7 @@
       export EDITOR=vim
       export FREETYPE_PROPERTIES="truetype:interpreter-version=40"
       export NH_FLAKE="/home/milan/nixos"
+      export NEWT_COLORS_FILE="/home/milan/.config/newt/palette"
       export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
       if command -v eza >/dev/null 2>&1; then

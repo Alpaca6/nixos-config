@@ -65,6 +65,7 @@
     SDL_VIDEODRIVER=wayland
     GDK_BACKEND="wayland,x11,*"
     NO_AT_BRIDGE=1
+    NEWT_COLORS_FILE=/home/milan/.config/newt/palette
   '';
 
   xdg.configFile."xdg-desktop-portal/sway-portals.conf".text = ''

@@ -127,6 +127,33 @@
 
   xdg.configFile."fontconfig/fonts.conf".source = ./files/fonts.conf;
 
+  # Newt / nmtui palette
+  xdg.configFile."newt/palette".text = ''
+    root=white,default
+    border=blue,default
+    window=white,default
+    shadow=default,default
+    title=blue,default
+    button=black,blue
+    actbutton=black,blue
+    compactbutton=white,default
+    checkbox=white,default
+    actcheckbox=black,blue
+    entry=white,black
+    disentry=black,default
+    label=white,default
+    listbox=white,default
+    actlistbox=black,blue
+    sellistbox=blue,default
+    actsellistbox=black,blue
+    textbox=white,default
+    acttextbox=black,blue
+    emptyscale=white,black
+    fullscale=black,blue
+    helpline=blue,default
+    roottext=white,default
+  '';
+
   # Matugen
   xdg.configFile."matugen/config.toml".source = ./files/matugen/config.toml;
   xdg.configFile."matugen/templates" = {
