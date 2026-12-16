@@ -32,6 +32,7 @@
       "ptbtime1.ptb.de"
       "nts.netnod.se"
       "time.cloudflare.com"
+      "nts.teambelgium.net"
     ];
     extraConfig = ''
       minsources 2

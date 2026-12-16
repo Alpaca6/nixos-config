@@ -88,7 +88,9 @@
         },
         {
             "key": "│  memory    │",
-            "type": "memory"
+            "type": "command",
+            "shell": "/bin/sh",
+            "text": "awk '/^MemTotal:/{t=$2}/^MemFree:/{f=$2}/^Buffers:/{b=$2}/^Cached:/{c=$2}/^Shmem:/{s=$2}/^KReclaimable:/{k=$2}/^GPUReclaim:/{g=$2}END{u=t-f-b-c-k-g+s;if(u<0)u=0;printf \"%.2f GiB / %.2f GiB (%.0f%%)\\n\",u/1048576,t/1048576,u*100/t}' /proc/meminfo"
         },
         {
             "key": "│ 󱊣 battery   │",

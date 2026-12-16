@@ -68,9 +68,9 @@
             "mode-mon-col": 3,
             "on-scroll": 1,
             "format": {
-                "months": "<span color='#81d5cb'><b>{}</b></span>",
-                "days": "<span color='#dde4e2'><b>{}</b></span>",
-                "today": "<span color='#003733' background='#81d5cb'><b>{}</b></span>"
+                "months": "<b>{}</b>",
+                "days": "{}",
+                "today": "<span background='#e2e2e9' color='#121318'><b>{}</b></span>"
             }
         }
     },
@@ -78,13 +78,13 @@
         "interval": 2,
         "format": "󰍛 {usage:2}%",
         "tooltip-format": "CPU Usage: {usage}%\nClick: System Monitor",
-        "on-click": "kitty -e btop"
+        "on-click": "kitty --class tui-float -e btop"
     },
     "memory": {
         "interval": 2,
         "format": "󰘚 {percentage:2}%",
         "tooltip-format": "Memory: {used:0.1f}GiB / {total:0.1f}GiB ({percentage}%)\nClick: System Monitor",
-        "on-click": "kitty -e btop"
+        "on-click": "kitty --class tui-float -e btop"
     },
     "temperature": {
         "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
@@ -99,7 +99,7 @@
         "format-muted": "󰝟 MUT",
         "format-bluetooth": "󰂰 {volume:2}%",
         "tooltip-format": "Audio: {volume}% ({desc})\nClick: Audio Mixer",
-        "on-click": "pavucontrol",
+        "on-click": "kitty --class tui-float -e wiremix",
         "scroll-step": 5
     },
     "battery": {
@@ -128,7 +128,7 @@
         "tooltip-format-enumerate-connected": "{device_alias}",
         "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
         "on-click": "~/.config/sway/scripts/bt-toggle.sh",
-        "on-click-right": "blueman-manager"
+        "on-click-right": "kitty --class tui-float -e bluetui"
     },
     "network": {
         "format-wifi": "󰤨 {signalStrength}%",
@@ -136,7 +136,7 @@
         "format-linked": "󰈀 NO_IP",
         "format-disconnected": "󰤭 OFF",
         "tooltip-format": "Interface: {ifname}\nIP: {ipaddr}\nSSID: {essid} ({signalStrength}%)",
-        "on-click": "kitty -e nmtui"
+        "on-click": "kitty --class tui-float -e nmtui"
     },
     "custom/dnd": {
         "exec": "~/.config/sway/scripts/dnd-toggle.sh status",

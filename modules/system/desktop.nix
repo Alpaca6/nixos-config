@@ -60,7 +60,7 @@
       swayidle
       swaylock
       waybar
-      rofi
+      (rofi.override { plugins = [ rofi-calc ]; })
       mako
       autotiling
       cliphist

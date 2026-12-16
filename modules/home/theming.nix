@@ -28,8 +28,8 @@
       package = pkgs.kora-icon-theme;
     };
     font = {
-      name = "Fira Sans Semi-Bold";
-      size = 11;
+      name = "JetBrainsMono Nerd Font";
+      size = 10;
     };
     gtk2.extraConfig = ''
       gtk-toolbar-style=GTK_TOOLBAR_ICONS

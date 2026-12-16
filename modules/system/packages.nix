@@ -12,13 +12,14 @@ in
     kitty
     firefox
     antigravity-cli
-    emote
+    rofimoji
     wireshark
     soloist
 
     # Desktop utilities & theming
     matugen
-    pavucontrol
+    wiremix
+    bluetui
     networkmanagerapplet
     nwg-look
     nwg-displays

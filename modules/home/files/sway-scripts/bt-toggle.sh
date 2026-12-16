@@ -1,20 +1,32 @@
 #!/usr/bin/env bash
-# Toggle Bluetooth power via rfkill and BlueZ
+# Toggle Bluetooth power via BlueZ
 set -euo pipefail
 
-is_powered() {
-    [ "$(busctl get-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered 2>/dev/null || echo 'b false')" = "b true" ]
+get_adapter() {
+    busctl tree --list org.bluez 2>/dev/null | grep -m1 -E '^/org/bluez/hci[0-9]+$' || true
 }
 
-if is_powered; then
-    busctl set-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered b false 2>/dev/null || true
-    rfkill block bluetooth 2>/dev/null || true
+is_powered() {
+    local adapter="$1"
+    [ -n "$adapter" ] && [ "$(busctl get-property org.bluez "$adapter" org.bluez.Adapter1 Powered 2>/dev/null || echo 'b false')" = "b true" ]
+}
+
+ADAPTER="$(get_adapter)"
+
+if is_powered "$ADAPTER"; then
+    CHOICE="$(printf 'Cancel\nTurn off Bluetooth' | rofi -dmenu -i -p 'BLUETOOTH' \
+        -theme-str 'window { width: 24em; height: 10em; } listview { lines: 2; } mode-switcher { enabled: false; }' || true)"
+    [ "$CHOICE" = "Turn off Bluetooth" ] || exit 0
+    busctl set-property org.bluez "$ADAPTER" org.bluez.Adapter1 Powered b false 2>/dev/null || true
     notify-send -a "Bluetooth" "Bluetooth Off" "Bluetooth adapter powered down."
 else
     rfkill unblock bluetooth 2>/dev/null || true
-    for _ in $(seq 20); do
-        busctl set-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered b true 2>/dev/null && break
+    for _ in $(seq 30); do
+        ADAPTER="$(get_adapter)"
+        if [ -n "$ADAPTER" ] && busctl set-property org.bluez "$ADAPTER" org.bluez.Adapter1 Powered b true 2>/dev/null; then
+            break
+        fi
         sleep 0.1
     done
-    notify-send -a "Bluetooth" "Bluetooth On" "Adapter active. Right-click tray to pair."
+    notify-send -a "Bluetooth" "Bluetooth On" "Adapter active. Right-click widget to manage devices."
 fi

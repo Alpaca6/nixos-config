@@ -33,6 +33,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 
 - `Super + Return` — Kitty terminal (`kitty -1`)
 - `Super + Space` — Rofi launcher (`Soloist`, `Snip`, apps)
+- `Super + E` / `C` / `Ctrl + E` — Files (`yazi`) / Calculator (`rofi-calc`) / Emoji (`rofimoji`)
 - `Super + Q` / `F` / `T` — Close / Fullscreen / Float
 - `Super + V` — Clipboard history (`cliphist` + Rofi)
 - `Super + Shift + W` / `Super + Ctrl + W` — Random / Pick wallpaper + Matugen retheme

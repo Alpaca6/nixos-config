@@ -122,7 +122,6 @@ in
       };
     };
   };
-  services.blueman.enable = true;
 
   # Power, firmware & storage
   services.power-profiles-daemon.enable = true;
