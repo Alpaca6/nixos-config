@@ -14,11 +14,10 @@ in
     antigravity-cli
     rofimoji
     wireshark
-    soloist
 
     # Desktop utilities & theming
     matugen
-    wiremix
+    ncpamixer
     bluetui
     networkmanagerapplet
     nwg-look
@@ -64,6 +63,9 @@ in
     pciutils
     usbutils
     lsof
+    soloist
+    gocryptfs
+    opencode
 
     # Python + GTK3 LayerShell
     pythonWithGtk

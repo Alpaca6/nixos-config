@@ -96,7 +96,7 @@
             alias ll='ls -al'
         fi
 
-        command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zen.toml")"
+        command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/ohmyposh/zen.toml")"
       ''
     ];
 
@@ -137,7 +137,7 @@
           alias ll='ls -al'
       fi
 
-      command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init bash --config "$HOME/.config/ohmyposh/zen.toml")"
+      command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init bash --strict --config "$HOME/.config/ohmyposh/zen.toml")"
     '';
     profileExtra = ''
       if [ -f "$HOME/.config/environment.d/wayland.conf" ]; then

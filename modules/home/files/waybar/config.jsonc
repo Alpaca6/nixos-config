@@ -99,7 +99,7 @@
         "format-muted": "󰝟 MUT",
         "format-bluetooth": "󰂰 {volume:2}%",
         "tooltip-format": "Audio: {volume}% ({desc})\nClick: Audio Mixer",
-        "on-click": "kitty --class tui-float -e wiremix",
+        "on-click": "kitty --class tui-float -e ncpamixer",
         "scroll-step": 5
     },
     "battery": {
