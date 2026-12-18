@@ -5,3 +5,8 @@ __pycache__/
 *.hm-backup
 .direnv/
 .DS_Store
+*.swp
+.*.swp
+*.swo
+.*.swo
+*~
