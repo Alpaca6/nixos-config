@@ -31,7 +31,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 
 ## Keybinds Quick Reference
 
-- `Super + Return` — Kitty terminal (`kitty -1`)
+- `Super + Return` — Foot terminal (`foot`)
 - `Super + Space` — Rofi launcher (`Soloist`, `Snip`, apps)
 - `Super + E` / `C` / `Ctrl + E` — Files (`yazi`) / Calculator (`rofi-calc`) / Emoji (`rofimoji`)
 - `Super + Q` / `F` / `T` — Close / Fullscreen / Float

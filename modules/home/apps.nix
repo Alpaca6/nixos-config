@@ -2,7 +2,7 @@
 
 {
   xdg.configFile."rofi/config.rasi".source = ./files/rofi-config.rasi;
-  xdg.configFile."kitty/kitty.conf".source = ./files/kitty.conf;
+  xdg.configFile."foot/foot.ini".source = ./files/foot.ini;
 
   xdg.configFile."chromium-flags.conf".text = ''
     --ozone-platform=wayland

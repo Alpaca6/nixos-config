@@ -22,10 +22,9 @@ post_hook = 'makoctl reload 2>/dev/null || true'
 input_path = '~/.config/matugen/templates/rofi-colors.rasi'
 output_path = '~/.config/rofi/colors.rasi'
 
-[templates.kitty]
-input_path = '~/.config/matugen/templates/kitty-colors.conf'
-output_path = '~/.config/kitty/colors-matugen.conf'
-post_hook = 'pkill -SIGUSR1 -x .kitty-wrapped 2>/dev/null || pkill -SIGUSR1 -x kitty 2>/dev/null || true'
+[templates.foot]
+input_path = '~/.config/matugen/templates/foot-colors.ini'
+output_path = '~/.config/foot/colors-matugen.ini'
 
 [templates.btop]
 input_path = '~/.config/matugen/templates/btop.theme'

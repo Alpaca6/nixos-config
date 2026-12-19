@@ -175,7 +175,7 @@
   home.activation.initMatugen = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mkdir -p "$HOME/.cache/sway" "$HOME/.config/sway" "$HOME/.config/swaylock" \
       "$HOME/.config/mako" "$HOME/.config/waybar" "$HOME/.config/rofi" \
-      "$HOME/.config/kitty" "$HOME/.config/btop/themes" \
+      "$HOME/.config/foot" "$HOME/.config/btop/themes" \
       "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
 
     DEFAULT_WP="$HOME/Pictures/wallpapers/amazing-nature-mountain.jpg"
@@ -185,7 +185,7 @@
       echo "$DEFAULT_WP" > "$CACHE_FILE"
     fi
 
-    if [ ! -f "$HOME/.config/sway/colors" ] || [ ! -f "$HOME/.config/waybar/colors.css" ] || [ ! -f "$HOME/.config/mako/config" ]; then
+    if [ ! -f "$HOME/.config/sway/colors" ] || [ ! -f "$HOME/.config/waybar/colors.css" ] || [ ! -f "$HOME/.config/mako/config" ] || [ ! -f "$HOME/.config/foot/colors-matugen.ini" ]; then
       WP="$(cat "$CACHE_FILE")"
       if [ -f "$WP" ]; then
         ${pkgs.matugen}/bin/matugen image "$WP" --source-color-index 0 -m dark >/dev/null 2>&1 || true

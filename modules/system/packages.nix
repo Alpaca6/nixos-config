@@ -9,7 +9,7 @@ in
 {
   environment.systemPackages = with pkgs; [
     # Desktop applications
-    kitty
+    foot
     firefox
     antigravity-cli
     rofimoji

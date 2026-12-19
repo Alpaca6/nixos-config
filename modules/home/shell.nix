@@ -83,6 +83,8 @@
       (lib.mkOrder 500 ''
         if [[ $(tty 2>/dev/null) == *"pts"* ]]; then
             command -v fastfetch >/dev/null 2>&1 && fastfetch
+            print -Pn "\e[34m%~\e[0m\n\e[35m❯\e[0m "
+            _omp_placeholder=1
         fi
       '')
       ''
@@ -96,7 +98,10 @@
             alias ll='ls -al'
         fi
 
-        command -v oh-my-posh >/dev/null 2>&1 && eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/ohmyposh/zen.toml")"
+        if command -v oh-my-posh >/dev/null 2>&1; then
+            [[ -n ''${_omp_placeholder:-} ]] && { printf '\e[1A\r\e[J'; unset _omp_placeholder; }
+            eval "$(oh-my-posh init zsh --strict --config "$HOME/.config/ohmyposh/zen.toml")"
+        fi
       ''
     ];
 
