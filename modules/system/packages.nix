@@ -40,6 +40,7 @@ in
     nixfmt
     git
     gh
+    nmap
 
     # CLI & TUI tools
     fastfetch
