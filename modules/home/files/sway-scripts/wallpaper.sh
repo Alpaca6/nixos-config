@@ -50,11 +50,41 @@ case "${1:---pick}" in
         apply_wallpaper "$WP" false
         ;;
     --random)
-        WP="$(find "$WALLPAPER_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1)"
+        WP="$(find -L "$WALLPAPER_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1)"
         [ -n "$WP" ] && apply_wallpaper "$WP" true
         ;;
     --pick)
-        CHOICE="$(find "$WALLPAPER_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%f\n' | sort | rofi -dmenu -i -p 'WALLPAPER')"
+        THUMB_DIR="$CACHE_DIR/thumbs"
+        mkdir -p "$THUMB_DIR"
+
+        CHOICE="$(
+            while IFS= read -r img; do
+                name="$(basename "$img")"
+                src="$(readlink -f "$img")"
+                thumb="$THUMB_DIR/${name}.jpg"
+                if [ ! -f "$thumb" ] || [ "$src" -nt "$thumb" ]; then
+                    python3 -c '
+import sys, gi
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import GdkPixbuf
+src, dst = sys.argv[1], sys.argv[2]
+pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(src, 480, 270, True)
+pb.savev(dst, "jpeg", ["quality"], ["82"])
+' "$src" "$thumb" 2>/dev/null || thumb="$src"
+                fi
+                printf '%s\0icon\x1f%s\n' "$name" "$thumb"
+            done < <(find -L "$WALLPAPER_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort) \
+            | rofi -dmenu -i -show-icons -scroll-method 0 -p 'WALLPAPER' \
+                -theme-str '
+                    window { width: 58em; height: 38em; }
+                    listview { columns: 3; lines: 2; flow: horizontal; spacing: 10px; fixed-columns: true; }
+                    element { orientation: vertical; padding: 6px; border: 1px; border-color: transparent; }
+                    element selected.normal { border-color: @primary; background-color: @surface-container; }
+                    element-icon { size: 15em; horizontal-align: 0.5; }
+                    element-text { enabled: false; }
+                    mode-switcher { enabled: false; }
+                '
+        )"
         [ -n "$CHOICE" ] && apply_wallpaper "$WALLPAPER_DIR/$CHOICE" true
         ;;
     *)

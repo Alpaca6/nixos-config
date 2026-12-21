@@ -1,6 +1,41 @@
 { pkgs, ... }:
 
+let
+  desktop-marquee = pkgs.stdenv.mkDerivation {
+    pname = "desktop-marquee";
+    version = "0.1.0";
+    dontUnpack = true;
+    nativeBuildInputs = [ pkgs.pkg-config ];
+    buildInputs = [
+      pkgs.gtk3
+      pkgs.gtk-layer-shell
+    ];
+    buildPhase = ''
+      $CC -O2 -Wall ${./files/desktop-marquee.c} -o desktop-marquee \
+        $(pkg-config --cflags --libs gtk+-3.0 gtk-layer-shell-0) -lm
+    '';
+    installPhase = ''
+      mkdir -p $out/bin
+      install -m755 desktop-marquee $out/bin/desktop-marquee
+    '';
+  };
+in
 {
+  # Desktop LMB selection box
+  systemd.user.services.desktop-marquee = {
+    Unit = {
+      Description = "Desktop selection rectangle for Sway";
+      PartOf = [ "sway-session.target" ];
+      After = [ "sway-session.target" ];
+    };
+    Service = {
+      ExecStart = "${desktop-marquee}/bin/desktop-marquee";
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
+    Install.WantedBy = [ "sway-session.target" ];
+  };
+
   # Low-battery monitor
   systemd.user.services.low-battery = {
     Unit.Description = "Low-Battery Monitor";
@@ -84,5 +119,19 @@
       "Utility"
     ];
     settings.Keywords = "screenshot;snip;satty;capture;annotate;";
+  };
+
+  xdg.desktopEntries.wallpaper = {
+    name = "Wallpaper";
+    genericName = "Wallpaper & Theme Picker";
+    comment = "Choose a wallpaper and update Matugen colors";
+    exec = "/home/milan/.config/sway/scripts/wallpaper.sh --pick";
+    icon = "preferences-desktop-wallpaper";
+    terminal = false;
+    categories = [
+      "Settings"
+      "DesktopSettings"
+    ];
+    settings.Keywords = "wallpaper;background;theme;matugen;colors;";
   };
 }
