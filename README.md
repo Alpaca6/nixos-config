@@ -8,7 +8,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 - `hosts/thinkpad/` — Host configuration (`default.nix`, `hardware-configuration.nix`).
 - `modules/system/` — System modules:
   - `nix.nix` — Flakes, `nh` helper + weekly rollback-safe cleanup (`--keep-since 7d --keep 5`), `nix-ld`, store optimization.
-  - `hardware.nix` — AMD graphics, ZRAM + VM tuning, `earlyoom`, `fwupd`, Bluetooth (`AutoEnable=false`), ThinkPad `thinkpad_acpi` fan control + `fan` CLI, battery charge thresholds (`75/80%`).
+  - `hardware.nix` — AMD graphics, ZRAM + VM tuning, `earlyoom`, `fwupd`, Bluetooth (on at boot), ThinkPad `thinkpad_acpi` fan control + `fan` CLI, battery charge thresholds (`75/80%`).
   - `desktop.nix` — Ly TUI display manager, Sway, PipeWire + WirePlumber, Polkit, Qt6 (`Fusion` + `qt6ct`), `phinger-cursors-dark`, fonts.
   - `networking.nix` — NetworkManager, firewall (OpenSSH, LocalSend, LAN-only Soloist Zeroconf), Chrony NTS, manual-start Tailscale.
   - `packages.nix` — System packages.
@@ -27,7 +27,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 | `update` | `nix flake update --flake ~/nixos && nh os switch ~/nixos` | Update `flake.lock` & apply |
 | `nix-diff` | `nvd diff /run/booted-system /run/current-system` | Diff booted vs current system |
 | `nix-rollback` | `sudo nixos-rebuild switch --rollback` | Roll back packages + dotfiles together |
-| `nix-clean` | `nh clean all --keep-since 7d --keep 5` | Prune old generations safely |
+| `nix-clean` | `nh clean all --keep 2 && sudo /run/current-system/bin/switch-to-configuration boot` | Keep 2 generations & clean bootloader |
 
 ## Keybinds Quick Reference
 
@@ -40,6 +40,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 - `Print` / `Shift + Print` / `Super + Alt + A` — Area screenshot / Satty snip & annotate / OCR
 - `Super + L` / `Super + Ctrl + P` — Lock (`swaylock`) / Power menu
 - `Super + Shift + R` / `Super + Shift + B` — Reload Sway / Restart Waybar
+- `Super + Ctrl + B` — Turn on Bluetooth
 
 ## Bootstrap on a Fresh NixOS Install (Bare Metal or VM)
 

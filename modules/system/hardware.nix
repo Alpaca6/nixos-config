@@ -115,13 +115,17 @@ in
   # Bluetooth
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = false;
+    powerOnBoot = true;
     settings = {
+      General = {
+        PairableTimeout = 0;
+      };
       Policy = {
-        AutoEnable = false;
+        AutoEnable = true;
       };
     };
   };
+  services.blueman.enable = true;
 
   # Power, firmware & storage
   services.power-profiles-daemon.enable = true;

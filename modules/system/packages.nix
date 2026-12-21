@@ -18,7 +18,6 @@ in
     # Desktop utilities & theming
     matugen
     ncpamixer
-    bluetui
     networkmanagerapplet
     nwg-look
     nwg-displays

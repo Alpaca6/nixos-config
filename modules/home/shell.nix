@@ -63,7 +63,7 @@
       update = "nix flake update --flake ~/nixos && nh os switch ~/nixos";
       nix-diff = "nvd diff /run/booted-system /run/current-system";
       nix-rollback = "sudo nixos-rebuild switch --rollback";
-      nix-clean = "nh clean all --keep-since 7d --keep 5";
+      nix-clean = "nh clean all --keep 2 && sudo /run/current-system/bin/switch-to-configuration boot";
 
       # Git
       gs = "git status";

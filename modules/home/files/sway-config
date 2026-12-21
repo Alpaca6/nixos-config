@@ -136,6 +136,7 @@ bindsym $mod+Alt+a exec ~/.config/sway/scripts/ocr.sh
 
 bindsym $mod+Shift+r reload
 bindsym $mod+Shift+b exec systemctl --user restart waybar
+bindsym $mod+Ctrl+b exec ~/.config/sway/scripts/bt-toggle.sh on
 
 # Hardware keys
 bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
@@ -156,6 +157,7 @@ bindswitch --reload --locked lid:off exec ~/.config/sway/scripts/clamshell.sh op
 
 # Floating rules
 for_window [app_id="tui-float"] floating enable, resize set 900 580, move position center
+for_window [app_id="blueman-manager"] floating enable, resize set 800 600, move position center
 for_window [app_id="nwg-look"] floating enable, resize set 700 600, move position center
 for_window [app_id="nwg-displays"] floating enable, resize set 900 600, move position center
 for_window [app_id="xdg-desktop-portal-gtk"] floating enable, resize set 800 600
