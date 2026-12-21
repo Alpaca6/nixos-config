@@ -19,8 +19,8 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 
 | Alias | Command | Purpose |
 | --- | --- | --- |
-| `nixc` | `cd ~/nixos && vim .` | Browse & edit config repo (no `sudo`) |
-| `nixp` | `vim ~/nixos/modules/system/packages.nix` | Add / remove packages |
+| `nixc` | `cd ~/nixos && nvim .` | Browse & edit config repo (no `sudo`) |
+| `nixp` | `nvim ~/nixos/modules/system/packages.nix` | Add / remove packages |
 | `nixs <pkg>` | `nix search nixpkgs <pkg>` | Search `nixpkgs` |
 | `apply` | `nh os switch ~/nixos` | Rebuild & switch (shows package diff) |
 | `apply-boot` | `nh os boot ~/nixos` | Stage generation for next boot |

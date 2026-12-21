@@ -213,6 +213,7 @@ class MediaPopup(Gtk.Window):
         self.btn_transfer = Gtk.Button(label="󰓃 Here")
         self.btn_transfer.set_name("ctrl-btn")
         self.btn_transfer.set_tooltip_text("Transfer Spotify playback to this laptop")
+        self.btn_transfer.set_no_show_all(True)
         self.btn_transfer.connect("clicked", self.on_transfer)
         ctrl_box.pack_start(self.btn_transfer, False, False, 0)
 

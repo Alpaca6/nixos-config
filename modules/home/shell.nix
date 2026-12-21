@@ -32,7 +32,7 @@
     };
 
     sessionVariables = {
-      EDITOR = "vim";
+      EDITOR = "nvim";
       FREETYPE_PROPERTIES = "truetype:interpreter-version=40";
       NH_FLAKE = "/home/milan/nixos";
       NEWT_COLORS_FILE = "/home/milan/.config/newt/palette";
@@ -44,7 +44,7 @@
       ff = "fastfetch";
       nf = "fastfetch";
       pf = "fastfetch";
-      v = "vim";
+      v = "nvim";
       wifi = "nmtui";
       lock = "~/.config/sway/scripts/lock.sh";
       shutdown = "systemctl poweroff";
@@ -55,8 +55,8 @@
       ts-off = "sudo systemctl stop tailscaled";
 
       # NixOS
-      nixc = "cd ~/nixos && vim .";
-      nixp = "vim ~/nixos/modules/system/packages.nix";
+      nixc = "cd ~/nixos && nvim .";
+      nixp = "nvim ~/nixos/modules/system/packages.nix";
       nixs = "nix search nixpkgs";
       apply = "nh os switch ~/nixos";
       apply-boot = "nh os boot ~/nixos";
@@ -119,17 +119,17 @@
     shellAliases = {
       ".." = "cd ..";
       c = "clear";
-      v = "vim";
+      v = "nvim";
       ff = "fastfetch";
       gs = "git status";
-      nixc = "cd ~/nixos && vim .";
-      nixp = "vim ~/nixos/modules/system/packages.nix";
+      nixc = "cd ~/nixos && nvim .";
+      nixp = "nvim ~/nixos/modules/system/packages.nix";
       nixs = "nix search nixpkgs";
       apply = "nh os switch ~/nixos";
       update = "nix flake update --flake ~/nixos && nh os switch ~/nixos";
     };
     initExtra = ''
-      export EDITOR=vim
+      export EDITOR=nvim
       export FREETYPE_PROPERTIES="truetype:interpreter-version=40"
       export NH_FLAKE="/home/milan/nixos"
       export NEWT_COLORS_FILE="/home/milan/.config/newt/palette"
@@ -180,10 +180,10 @@
 
   programs.bat.enable = true;
 
-  # Prompt, Fastfetch, Btop, Vim
+  # Prompt, Fastfetch, Btop, Neovim
   xdg.configFile."ohmyposh/zen.toml".source = ./files/ohmyposh-zen.toml;
   xdg.configFile."fastfetch/config.jsonc".source = ./files/fastfetch.jsonc;
   xdg.configFile."fastfetch/nixos-logo.txt".source = ./files/nixos-logo.txt;
   xdg.configFile."btop/btop.conf".source = ./files/btop.conf;
-  home.file.".vimrc".source = ./files/vimrc;
+  xdg.configFile."nvim/init.vim".source = ./files/vimrc;
 }

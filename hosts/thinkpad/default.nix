@@ -51,10 +51,21 @@
   };
 
   # Default editor
-  programs.vim = {
+  programs.neovim = {
     enable = true;
     defaultEditor = true;
-    package = pkgs.vim-full;
+    viAlias = true;
+    vimAlias = true;
+    configure.packages.myPlugins = with pkgs.vimPlugins; {
+      start = [
+        render-markdown-nvim
+        nvim-web-devicons
+        (nvim-treesitter.withPlugins (p: [
+          p.markdown
+          p.markdown_inline
+        ]))
+      ];
+    };
   };
 
   # Journald

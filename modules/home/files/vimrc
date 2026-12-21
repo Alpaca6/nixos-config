@@ -63,3 +63,13 @@ augroup CursorHighlights
   autocmd ModeChanged *:[vV\x16]* set nocursorline
   autocmd ModeChanged [vV\x16]*:* set cursorline
 augroup END
+
+" Neovim plugins
+if has('nvim')
+  lua << EOF
+    local ok, rm = pcall(require, 'render-markdown')
+    if ok then
+      rm.setup({})
+    end
+EOF
+endif
