@@ -56,15 +56,18 @@
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
-    configure.packages.myPlugins = with pkgs.vimPlugins; {
-      start = [
-        render-markdown-nvim
-        nvim-web-devicons
-        (nvim-treesitter.withPlugins (p: [
-          p.markdown
-          p.markdown_inline
-        ]))
-      ];
+    configure = {
+      customRC = builtins.readFile ../../modules/home/files/vimrc;
+      packages.myPlugins = with pkgs.vimPlugins; {
+        start = [
+          render-markdown-nvim
+          nvim-web-devicons
+          (nvim-treesitter.withPlugins (p: [
+            p.markdown
+            p.markdown_inline
+          ]))
+        ];
+      };
     };
   };
 

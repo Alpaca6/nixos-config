@@ -54,6 +54,7 @@
       export SDL_VIDEODRIVER=wayland
       export GDK_BACKEND="wayland,x11,*"
       export NO_AT_BRIDGE=1
+      export _JAVA_OPTIONS="-Dawt.useSystemAAFontSettings=on -Dswing.aatext=true"
     '';
     extraPackages = with pkgs; [
       swaybg
@@ -62,7 +63,6 @@
       waybar
       (rofi.override { plugins = [ rofi-calc ]; })
       mako
-      autotiling
       cliphist
       wl-clipboard
       grim

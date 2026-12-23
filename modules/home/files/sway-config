@@ -66,10 +66,12 @@ bindsym $mod+Ctrl+e exec rofimoji --selector rofi --clipboarder wl-copy --typer 
 # Window management
 bindsym $mod+q kill
 bindsym $mod+f fullscreen toggle
-bindsym $mod+t floating toggle
+bindsym $mod+t floating toggle; [app_id="^(foot|tui-float)$" con_id=__focused__ floating] border normal 1; [app_id="^(foot|tui-float)$" con_id=__focused__ tiling] border pixel 1
 bindsym $mod+Shift+t focus mode_toggle
 bindsym $mod+j layout toggle split
 bindsym $mod+g layout tabbed
+bindsym $mod+backslash splith
+bindsym $mod+minus splitv
 
 # Focus
 bindsym $mod+Left focus left
@@ -180,7 +182,6 @@ exec dbus-update-activation-environment --systemd \
 exec mako
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
-exec autotiling
 
 exec ~/.config/sway/scripts/clamshell-inhibit.sh
 exec ~/.config/sway/scripts/clamshell.sh check

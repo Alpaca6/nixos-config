@@ -40,6 +40,7 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 - `Super + Alt + Arrow` — Move / swap window
 - `Super + Shift + Arrow` — Resize window (`±60px`)
 - `Super + J` / `G` — Toggle split orientation / Tabbed layout
+- `Super + \` / `-` — Split next window horizontally / vertically
 - `Super + Shift + S` / `Super + S` — Send to / Show scratchpad
 - `Super + 1-0` / `Super + Shift + 1-0` — Switch / Move window to workspace
 - `Super + V` — Clipboard history (`cliphist` + Rofi)

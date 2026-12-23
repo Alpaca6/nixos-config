@@ -1,6 +1,23 @@
 { lib, pkgs, ... }:
 
+let
+  stopwatch = pkgs.stdenv.mkDerivation {
+    pname = "stopwatch";
+    version = "0.1.0";
+    src = ./files/stopwatch.c;
+    dontUnpack = true;
+    buildPhase = ''
+      $CC -O2 -Wall -Wextra $src -o stopwatch
+    '';
+    installPhase = ''
+      mkdir -p $out/bin
+      install -m755 stopwatch $out/bin/stopwatch
+    '';
+  };
+in
 {
+  home.packages = [ stopwatch ];
+
   programs.zsh = {
     enable = true;
     enableCompletion = false; # Handled by Oh-My-Zsh
@@ -45,6 +62,7 @@
       nf = "fastfetch";
       pf = "fastfetch";
       v = "nvim";
+      sw = "stopwatch";
       wifi = "nmtui";
       lock = "~/.config/sway/scripts/lock.sh";
       shutdown = "systemctl poweroff";
@@ -180,10 +198,9 @@
 
   programs.bat.enable = true;
 
-  # Prompt, Fastfetch, Btop, Neovim
+  # Prompt, Fastfetch, Btop
   xdg.configFile."ohmyposh/zen.toml".source = ./files/ohmyposh-zen.toml;
   xdg.configFile."fastfetch/config.jsonc".source = ./files/fastfetch.jsonc;
   xdg.configFile."fastfetch/nixos-logo.txt".source = ./files/nixos-logo.txt;
   xdg.configFile."btop/btop.conf".source = ./files/btop.conf;
-  xdg.configFile."nvim/init.vim".source = ./files/vimrc;
 }
