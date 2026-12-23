@@ -43,9 +43,28 @@ handle_open() {
     swaymsg output eDP-1 enable >/dev/null 2>&1
 }
 
+handle_toggle() {
+    local active
+    active="$(swaymsg -t get_outputs 2>/dev/null | jq -r '.[] | select(.name == "eDP-1") | .active' 2>/dev/null || true)"
+    if [ "$active" = "true" ]; then
+        local externals
+        read -ra externals <<< "$(get_external_monitors)"
+        if [ "${#externals[@]}" -gt 0 ]; then
+            swaymsg output eDP-1 disable >/dev/null 2>&1
+            notify-send -a "Display" "Laptop Display Off" "Using external monitor(s): ${externals[*]}"
+        else
+            notify-send -a "Display" "Cannot Disable Display" "No external monitor connected."
+        fi
+    else
+        swaymsg output eDP-1 enable >/dev/null 2>&1
+        notify-send -a "Display" "Laptop Display On" "Extended display mode restored."
+    fi
+}
+
 case "${1:-check}" in
-    close) handle_close ;;
-    open)  handle_open ;;
+    close)  handle_close ;;
+    open)   handle_open ;;
+    toggle) handle_toggle ;;
     check)
         if is_lid_closed; then
             handle_close
@@ -54,7 +73,7 @@ case "${1:-check}" in
         fi
         ;;
     *)
-        echo "Usage: $0 {close|open|check}" >&2
+        echo "Usage: $0 {close|open|toggle|check}" >&2
         exit 1
         ;;
 esac

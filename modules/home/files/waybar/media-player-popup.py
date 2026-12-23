@@ -4,6 +4,7 @@ import os
 import signal
 import sys
 import threading
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -26,7 +27,7 @@ if PID_FILE.exists():
     except Exception:
         PID_FILE.unlink(missing_ok=True)
 
-if not sh.is_soloist_active():
+if not sh.is_player_active():
     sys.exit(0)
 
 PID_FILE.write_text(str(os.getpid()))
@@ -341,10 +342,13 @@ class MediaPopup(Gtk.Window):
     def _fetch_art_async(self, url):
         def worker():
             try:
-                art_hash = hashlib.md5(url.encode("utf-8")).hexdigest()
-                local_path = CACHE_DIR / f"{art_hash}.jpg"
-                if not local_path.exists():
-                    urllib.request.urlretrieve(url, str(local_path))
+                if url.startswith("file://"):
+                    local_path = Path(urllib.parse.unquote(urllib.parse.urlparse(url).path))
+                else:
+                    art_hash = hashlib.md5(url.encode("utf-8")).hexdigest()
+                    local_path = CACHE_DIR / f"{art_hash}.jpg"
+                    if not local_path.exists():
+                        urllib.request.urlretrieve(url, str(local_path))
                 pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
                     str(local_path), 96, 96, False
                 )
@@ -364,12 +368,15 @@ class MediaPopup(Gtk.Window):
             return False
 
         status = state.get("status", "stopped")
+        backend = state.get("backend", "soloist")
         dev = state.get("device_name", "NixOS")
         uri = state.get("uri", "")
 
         if status not in ("playing", "paused") or not uri:
-            self.lbl_title.set_text("Soloist Idle")
-            self.lbl_artist.set_text(f"Not playing — connect to '{dev}'")
+            idle_title = "Plexamp Idle" if backend == "plexamp" else "Soloist Idle"
+            idle_sub = "Nothing playing" if backend == "plexamp" else f"Not playing — connect to '{dev}'"
+            self.lbl_title.set_text(idle_title)
+            self.lbl_artist.set_text(idle_sub)
             self.lbl_album.set_text("")
             self.lbl_source.set_text("")
             self.btn_play.set_label("󰐊 Play")
@@ -383,7 +390,7 @@ class MediaPopup(Gtk.Window):
             return True
 
         # Fetch remote metadata asynchronously
-        if not state.get("title") and self.fetching_uri != uri:
+        if backend == "soloist" and not state.get("title") and self.fetching_uri != uri:
             self._fetch_meta_async(uri)
 
         is_active = state.get("is_active", False)
@@ -395,8 +402,12 @@ class MediaPopup(Gtk.Window):
         self.lbl_title.set_text(title)
         self.lbl_artist.set_text(artist)
         self.lbl_album.set_text(album)
-        self.lbl_source.set_text(f" {dev}" if is_active else " Remote")
-        self.btn_transfer.set_visible(not is_active)
+        if backend == "plexamp":
+            self.lbl_source.set_text(" Plexamp")
+            self.btn_transfer.set_visible(False)
+        else:
+            self.lbl_source.set_text(f" {dev}" if is_active else " Remote")
+            self.btn_transfer.set_visible(not is_active)
 
         self.btn_play.set_label("󰏤 Pause" if status == "playing" else "󰐊 Play")
 

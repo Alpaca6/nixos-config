@@ -35,12 +35,20 @@ Declarative NixOS Flake + Home Manager configuration for a ThinkPad (Ryzen 3 530
 - `Super + Space` — Rofi launcher (`Soloist`, `Snip`, apps)
 - `Super + E` / `C` / `Ctrl + E` — Files (`yazi`) / Calculator (`rofi-calc`) / Emoji (`rofimoji`)
 - `Super + Q` / `F` / `T` — Close / Fullscreen / Float
+- `Super + Shift + T` — Switch focus between tiled & floating windows
+- `Super + Arrow` — Focus window
+- `Super + Alt + Arrow` — Move / swap window
+- `Super + Shift + Arrow` — Resize window (`±60px`)
+- `Super + J` / `G` — Toggle split orientation / Tabbed layout
+- `Super + Shift + S` / `Super + S` — Send to / Show scratchpad
+- `Super + 1-0` / `Super + Shift + 1-0` — Switch / Move window to workspace
 - `Super + V` — Clipboard history (`cliphist` + Rofi)
 - `Super + Shift + W` / `Super + Ctrl + W` — Random / Pick wallpaper + Matugen retheme
 - `Print` / `Shift + Print` / `Super + Alt + A` — Area screenshot / Satty snip & annotate / OCR
 - `Super + L` / `Super + Ctrl + P` — Lock (`swaylock`) / Power menu
 - `Super + Shift + R` / `Super + Shift + B` — Reload Sway / Restart Waybar
 - `Super + Ctrl + B` — Turn on Bluetooth
+- `Super + Ctrl + D` — Toggle laptop screen off/on (external-only mode)
 
 ## Bootstrap on a Fresh NixOS Install (Bare Metal or VM)
 

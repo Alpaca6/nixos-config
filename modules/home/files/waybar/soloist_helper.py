@@ -153,14 +153,73 @@ def _mpris_metadata():
     }
 
 
-def get_state(fetch_remote_meta=True):
+def is_plexamp_active():
+    players = run(["playerctl", "-l"], timeout=1)
+    return "Plexamp" in players.splitlines()
+
+
+def is_player_active():
+    return is_soloist_active() or is_plexamp_active()
+
+
+def _get_plexamp_state():
+    """Query Plexamp MPRIS state via playerctl."""
+    raw_status = run(["playerctl", "-p", "Plexamp", "status"], timeout=1).lower()
+    if not raw_status:
+        return None
+
+    status = raw_status if raw_status in ("playing", "paused") else "stopped"
+    meta_raw = run(
+        [
+            "playerctl",
+            "-p",
+            "Plexamp",
+            "metadata",
+            "--format",
+            "{{xesam:title}}\t{{xesam:artist}}\t{{xesam:album}}\t{{mpris:length}}\t{{position}}\t{{mpris:artUrl}}",
+        ],
+        timeout=1,
+    )
+    parts = meta_raw.split("\t") if meta_raw else []
+    while len(parts) < 6:
+        parts.append("")
+    title, artist, album, len_us, pos_us, art_url = parts[:6]
+
+    try:
+        duration_sec = int(len_us) / 1_000_000.0 if len_us else 0.0
+    except ValueError:
+        duration_sec = 0.0
+    try:
+        position_sec = int(pos_us) / 1_000_000.0 if pos_us else 0.0
+    except ValueError:
+        position_sec = 0.0
+
+    return {
+        "backend": "plexamp",
+        "running": True,
+        "status": status,
+        "is_active": True,
+        "uri": title or ("plexamp" if status in ("playing", "paused") else ""),
+        "position_sec": position_sec,
+        "duration_sec": duration_sec,
+        "context": album,
+        "device_name": "Plexamp",
+        "title": title,
+        "artist": artist,
+        "album": album,
+        "art_url": art_url,
+    }
+
+
+def _get_soloist_state(fetch_remote_meta=True):
     """Query soloist ctl now --json and return normalized playback state dict."""
     if not is_soloist_active():
-        return {"running": False, "status": "stopped", "is_active": False}
+        return None
 
     raw = run(["soloist", "ctl", "now", "--json"], timeout=2)
     if not raw:
         return {
+            "backend": "soloist",
             "running": True,
             "status": "stopped",
             "is_active": False,
@@ -171,6 +230,7 @@ def get_state(fetch_remote_meta=True):
         data = json.loads(raw)
     except Exception:
         return {
+            "backend": "soloist",
             "running": True,
             "status": "stopped",
             "is_active": False,
@@ -198,6 +258,7 @@ def get_state(fetch_remote_meta=True):
     ).get("name") or ""
 
     state = {
+        "backend": "soloist",
         "running": True,
         "status": status,
         "is_active": is_active,
@@ -235,6 +296,26 @@ def get_state(fetch_remote_meta=True):
     return state
 
 
+def get_state(fetch_remote_meta=True):
+    """Return active media state across Plexamp (MPRIS) and Soloist."""
+    plexamp = _get_plexamp_state()
+    soloist = _get_soloist_state(fetch_remote_meta=fetch_remote_meta)
+
+    if plexamp and plexamp.get("status") == "playing":
+        return plexamp
+    if soloist and soloist.get("status") == "playing":
+        return soloist
+    if plexamp and plexamp.get("status") == "paused":
+        return plexamp
+    if soloist and soloist.get("status") == "paused":
+        return soloist
+    if soloist:
+        return soloist
+    if plexamp:
+        return plexamp
+    return {"running": False, "status": "stopped", "is_active": False}
+
+
 def refresh_waybar():
     subprocess.run(
         ["pkill", "-RTMIN+9", "-x", ".waybar-wrapped"],
@@ -244,21 +325,40 @@ def refresh_waybar():
 
 
 def control(action):
-    """Send a playback command via soloist ctl."""
-    if action == "play-pause":
-        st = get_state(fetch_remote_meta=False)
-        cmd = "pause" if st.get("status") == "playing" else "play"
-        subprocess.run(
-            ["soloist", "ctl", cmd],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=3,
-        )
-    elif action in ("play", "pause", "next", "prev", "activate", "deactivate"):
-        subprocess.run(
-            ["soloist", "ctl", action],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=3,
-        )
+    """Send a playback command to the active backend (Plexamp or Soloist)."""
+    st = get_state(fetch_remote_meta=False)
+    backend = st.get("backend")
+
+    if backend == "plexamp":
+        cmd_map = {
+            "play-pause": "play-pause",
+            "play": "play",
+            "pause": "pause",
+            "next": "next",
+            "prev": "previous",
+        }
+        cmd = cmd_map.get(action)
+        if cmd:
+            subprocess.run(
+                ["playerctl", "-p", "Plexamp", cmd],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+            )
+    elif backend == "soloist":
+        if action == "play-pause":
+            cmd = "pause" if st.get("status") == "playing" else "play"
+            subprocess.run(
+                ["soloist", "ctl", cmd],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+            )
+        elif action in ("play", "pause", "next", "prev", "activate", "deactivate"):
+            subprocess.run(
+                ["soloist", "ctl", action],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+            )
     refresh_waybar()

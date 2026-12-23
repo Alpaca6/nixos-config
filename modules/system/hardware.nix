@@ -127,6 +127,35 @@ in
   };
   services.blueman.enable = true;
 
+  # Re-enable Bluetooth after suspend (MediaTek MT7961 resets as hci1 on resume)
+  systemd.services.bluetooth-resume = {
+    description = "Power on Bluetooth adapter after suspend";
+    after = [
+      "suspend.target"
+      "hibernate.target"
+      "hybrid-sleep.target"
+      "bluetooth.service"
+    ];
+    wantedBy = [
+      "suspend.target"
+      "hibernate.target"
+      "hybrid-sleep.target"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "bluetooth-resume" ''
+        ${pkgs.util-linux}/bin/rfkill unblock bluetooth || true
+        for _ in $(seq 1 20); do
+          if ${pkgs.bluez}/bin/bluetoothctl show >/dev/null 2>&1; then
+            ${pkgs.bluez}/bin/bluetoothctl power on >/dev/null 2>&1 || true
+            exit 0
+          fi
+          sleep 0.5
+        done
+      '';
+    };
+  };
+
   # Power, firmware & storage
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;

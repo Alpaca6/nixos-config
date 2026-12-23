@@ -11,9 +11,13 @@ in
     # Desktop applications
     foot
     firefox
-    antigravity-cli
+    intellij-idea
     rofimoji
     wireshark
+    chromium
+    nzbget
+    spek
+    plexamp
 
     # Desktop utilities & theming
     matugen
@@ -66,7 +70,7 @@ in
     soloist
     gocryptfs
     opencode
-
+    antigravity-cli
     # Python + GTK3 LayerShell
     pythonWithGtk
     gtk3
