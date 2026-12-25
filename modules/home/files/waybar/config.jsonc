@@ -60,7 +60,7 @@
         "on-click-middle": "~/.config/sway/scripts/media-ctl.sh play-pause"
     },
     "clock": {
-        "format": "{0:%a %d %b}  󱑒 {0:%H:%M:%S}",
+        "format": "{0:%a %d %b}  {0:%H:%M:%S}",
         "interval": 1,
         "tooltip-format": "<tt>{calendar}</tt>",
         "calendar": {

@@ -37,6 +37,7 @@ apply_wallpaper() {
         makoctl reload >/dev/null 2>&1 || true
         pkill -SIGUSR2 -x .waybar-wrapped 2>/dev/null || pkill -SIGUSR2 -x waybar 2>/dev/null || true
         swaymsg reload >/dev/null 2>&1 || true
+        ~/.config/sway/scripts/clamshell.sh check >/dev/null 2>&1 || true
     fi
 }
 

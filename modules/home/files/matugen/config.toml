@@ -3,7 +3,7 @@
 [templates.sway]
 input_path = '~/.config/matugen/templates/sway-colors'
 output_path = '~/.config/sway/colors'
-post_hook = 'swaymsg reload 2>/dev/null || true'
+post_hook = 'swaymsg reload 2>/dev/null || true; ~/.config/sway/scripts/clamshell.sh check 2>/dev/null || true'
 
 [templates.swaylock]
 input_path = '~/.config/matugen/templates/swaylock-config'

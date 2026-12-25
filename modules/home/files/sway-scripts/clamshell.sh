@@ -3,6 +3,9 @@
 
 set -u
 
+STATE_FILE="$HOME/.cache/sway/edp_manual_off"
+mkdir -p "$(dirname "$STATE_FILE")"
+
 get_external_monitors() {
     local ext=()
     for f in /sys/class/drm/*/status; do
@@ -39,6 +42,7 @@ handle_close() {
 }
 
 handle_open() {
+    rm -f "$STATE_FILE"
     logger -t sway-clamshell "Lid opened: enabling eDP-1"
     swaymsg output eDP-1 enable >/dev/null 2>&1
 }
@@ -50,12 +54,14 @@ handle_toggle() {
         local externals
         read -ra externals <<< "$(get_external_monitors)"
         if [ "${#externals[@]}" -gt 0 ]; then
+            touch "$STATE_FILE"
             swaymsg output eDP-1 disable >/dev/null 2>&1
             notify-send -a "Display" "Laptop Display Off" "Using external monitor(s): ${externals[*]}"
         else
             notify-send -a "Display" "Cannot Disable Display" "No external monitor connected."
         fi
     else
+        rm -f "$STATE_FILE"
         swaymsg output eDP-1 enable >/dev/null 2>&1
         notify-send -a "Display" "Laptop Display On" "Extended display mode restored."
     fi
@@ -68,6 +74,14 @@ case "${1:-check}" in
     check)
         if is_lid_closed; then
             handle_close
+        elif [ -f "$STATE_FILE" ]; then
+            local_externals=()
+            read -ra local_externals <<< "$(get_external_monitors)"
+            if [ "${#local_externals[@]}" -gt 0 ]; then
+                swaymsg output eDP-1 disable >/dev/null 2>&1
+            else
+                handle_open
+            fi
         else
             handle_open
         fi
